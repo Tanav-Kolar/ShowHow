@@ -1,0 +1,9 @@
+.git
+steer_docs/
+docs/
+*.md
+!README.md
+*.mp4
+*.mov
+*.webm
+.DS_Store
