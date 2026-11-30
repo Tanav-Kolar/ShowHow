@@ -1,0 +1,48 @@
+{
+  "schema": "showhow.lesson/2",
+  "lessonId": "video-call",
+  "source": "preset",
+  "createdBy": "showhow",
+  "createdAt": "2026-11-30T12:00:00+05:30",
+  "appId": "connect",
+  "title": { "hi": "वीडियो कॉल करना", "en": "Make a video call" },
+  "triggers": [
+    { "text": "वीडियो कॉल करना है", "lang": "hi" },
+    { "text": "प्रिया को वीडियो कॉल लगाओ", "lang": "hi" },
+    { "text": "वीडियो पर बात करनी है", "lang": "hi" },
+    { "text": "बेटी को वीडियो कॉल", "lang": "hi" },
+    { "text": "video call karna hai", "lang": "hi-Latn" },
+    { "text": "Priya ko video call lagao", "lang": "hi-Latn" },
+    { "text": "video pe baat karni hai", "lang": "hi-Latn" },
+    { "text": "beti ko video call", "lang": "hi-Latn" },
+    { "text": "make a video call", "lang": "en" },
+    { "text": "video call Priya", "lang": "en" },
+    { "text": "start a video call", "lang": "en" }
+  ],
+  "startScreen": "home",
+  "steps": [
+    {
+      "stepId": "s1", "screen": "home", "target": "app-connect", "action": "tap", "expectNext": "connect.chat-list",
+      "descriptor": { "region": "top-left", "colour": "blue", "icon": "chat" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "ऊपर बाईं तरफ़, नीले चैट के निशान पर दबाइए", "en": "Top left, tap the blue chat icon" },
+      "captionSource": "template"
+    },
+    {
+      "stepId": "s2", "screen": "connect.chat-list", "target": "contact-priya", "action": "tap", "expectNext": "connect.chat",
+      "descriptor": { "region": "top", "colour": "white", "icon": "contact" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "ऊपर, सूची में दूसरा नाम — प्रिया पर दबाइए", "en": "Top, tap Priya, the second name in the list" },
+      "captionSource": "template"
+    },
+    {
+      "stepId": "s3", "screen": "connect.chat", "target": "btn-video-call", "action": "tap", "expectNext": "connect.calling",
+      "descriptor": { "region": "top-right", "colour": "white", "icon": "video-camera" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "ऊपर दाईं तरफ़, सफ़ेद वीडियो कैमरे पर दबाइए", "en": "Top right, tap the white video camera" },
+      "captionSource": "template"
+    }
+  ],
+  "completion": { "hi": "आपने यह ख़ुद किया!", "en": "You did this yourself!" },
+  "flags": { "sensitiveContentDetected": false }
+}

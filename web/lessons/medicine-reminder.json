@@ -1,0 +1,69 @@
+{
+  "schema": "showhow.lesson/2",
+  "lessonId": "medicine-reminder",
+  "source": "preset",
+  "createdBy": "showhow",
+  "createdAt": "2026-11-30T12:00:00+05:30",
+  "appId": "clock",
+  "title": { "hi": "रोज़ दवाई का अलार्म लगाना", "en": "Set a daily medicine reminder" },
+  "triggers": [
+    { "text": "दवाई का अलार्म लगाना है", "lang": "hi" },
+    { "text": "रोज़ दवाई याद दिलाना", "lang": "hi" },
+    { "text": "सुबह गोली याद दिलाने वाला अलार्म", "lang": "hi" },
+    { "text": "दवा का रिमाइंडर", "lang": "hi" },
+    { "text": "dawai ka alarm lagana hai", "lang": "hi-Latn" },
+    { "text": "subah goli yaad dilana", "lang": "hi-Latn" },
+    { "text": "roz dawai yaad dilao", "lang": "hi-Latn" },
+    { "text": "dawai ka reminder", "lang": "hi-Latn" },
+    { "text": "set medicine reminder", "lang": "en" },
+    { "text": "set a medicine alarm", "lang": "en" },
+    { "text": "remind me to take medicine", "lang": "en" }
+  ],
+  "startScreen": "home",
+  "steps": [
+    {
+      "stepId": "s1", "screen": "home", "target": "app-clock", "action": "tap", "expectNext": "clock.alarms",
+      "descriptor": { "region": "top-right", "colour": "orange", "icon": "clock" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "ऊपर दाईं तरफ़, नारंगी घड़ी पर दबाइए", "en": "Top right, tap the orange clock" },
+      "captionSource": "template"
+    },
+    {
+      "stepId": "s2", "screen": "clock.alarms", "target": "btn-add-alarm", "action": "tap", "expectNext": "clock.pick-time",
+      "descriptor": { "region": "bottom-right", "colour": "orange", "icon": "plus" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "नीचे दाईं तरफ़, नारंगी प्लस पर दबाइए", "en": "Bottom right, tap the orange plus" },
+      "captionSource": "template"
+    },
+    {
+      "stepId": "s3", "screen": "clock.pick-time", "target": "time-0800", "action": "tap", "expectNext": "clock.pick-repeat",
+      "descriptor": { "region": "top-left", "colour": "white", "icon": "" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "बाईं तरफ़, दूसरी पंक्ति में 8:00 AM पर दबाइए", "en": "Left side, second row: tap 8:00 AM" },
+      "captionSource": "template"
+    },
+    {
+      "stepId": "s4", "screen": "clock.pick-repeat", "target": "repeat-daily", "action": "tap", "expectNext": "clock.pick-label",
+      "descriptor": { "region": "top", "colour": "white", "icon": "" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "ऊपर, पहला बटन — रोज़ (हर दिन) पर दबाइए", "en": "Top, tap the first button: Roz, every day" },
+      "captionSource": "template"
+    },
+    {
+      "stepId": "s5", "screen": "clock.pick-label", "target": "label-dawai", "action": "tap", "expectNext": "clock.review",
+      "descriptor": { "region": "top-left", "colour": "white", "icon": "" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "ऊपर बाईं तरफ़, दवाई वाले बटन (दवाई) पर दबाइए", "en": "Top left, tap Dawai, the medicine button" },
+      "captionSource": "template"
+    },
+    {
+      "stepId": "s6", "screen": "clock.review", "target": "btn-save-alarm", "action": "tap", "expectNext": "clock.alarms-saved",
+      "descriptor": { "region": "bottom", "colour": "orange", "icon": "check" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "नीचे, बड़े नारंगी सेव बटन पर दबाइए", "en": "Bottom, tap the big orange Save button" },
+      "captionSource": "template"
+    }
+  ],
+  "completion": { "hi": "आपने यह ख़ुद किया!", "en": "You did this yourself!" },
+  "flags": { "sensitiveContentDetected": false }
+}

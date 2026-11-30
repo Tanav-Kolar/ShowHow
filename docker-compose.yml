@@ -2,5 +2,7 @@ services:
   app:
     build: .
     ports:
-      - "${PORT:-8080}:80"
+      - "${PORT:-8080}:8000"
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
     restart: unless-stopped

@@ -1,0 +1,62 @@
+{
+  "schema": "showhow.lesson/2",
+  "lessonId": "send-photo",
+  "source": "preset",
+  "createdBy": "showhow",
+  "createdAt": "2026-11-30T12:00:00+05:30",
+  "appId": "connect",
+  "title": { "hi": "फ़ोटो भेजना", "en": "Send a photo" },
+  "triggers": [
+    { "text": "बेटी को फ़ोटो भेजनी है", "lang": "hi" },
+    { "text": "प्रिया को तस्वीर भेजो", "lang": "hi" },
+    { "text": "फोटो भेजना है", "lang": "hi" },
+    { "text": "तस्वीर भेजना सिखाओ", "lang": "hi" },
+    { "text": "beti ko photo bhejni hai", "lang": "hi-Latn" },
+    { "text": "Priya ko tasveer bhejo", "lang": "hi-Latn" },
+    { "text": "photo bhejna hai", "lang": "hi-Latn" },
+    { "text": "tasveer kaise bhejte hain", "lang": "hi-Latn" },
+    { "text": "send a photo", "lang": "en" },
+    { "text": "send a picture to Priya", "lang": "en" },
+    { "text": "share a photo", "lang": "en" }
+  ],
+  "startScreen": "home",
+  "steps": [
+    {
+      "stepId": "s1", "screen": "home", "target": "app-connect", "action": "tap", "expectNext": "connect.chat-list",
+      "descriptor": { "region": "top-left", "colour": "blue", "icon": "chat" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "ऊपर बाईं तरफ़, नीले चैट के निशान पर दबाइए", "en": "Top left, tap the blue chat icon" },
+      "captionSource": "template"
+    },
+    {
+      "stepId": "s2", "screen": "connect.chat-list", "target": "contact-priya", "action": "tap", "expectNext": "connect.chat",
+      "descriptor": { "region": "top", "colour": "white", "icon": "contact" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "ऊपर, सूची में दूसरा नाम — प्रिया पर दबाइए", "en": "Top, tap Priya, the second name in the list" },
+      "captionSource": "template"
+    },
+    {
+      "stepId": "s3", "screen": "connect.chat", "target": "btn-attach", "action": "tap", "expectNext": "connect.gallery",
+      "descriptor": { "region": "bottom-left", "colour": "grey", "icon": "paperclip" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "नीचे बाईं तरफ़, स्लेटी क्लिप के निशान पर दबाइए", "en": "Bottom left, tap the grey paperclip" },
+      "captionSource": "template"
+    },
+    {
+      "stepId": "s4", "screen": "connect.gallery", "target": "photo-2", "action": "tap", "expectNext": "connect.preview",
+      "descriptor": { "region": "top", "colour": "white", "icon": "photo" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "ऊपर बीच में, फूलों वाली तस्वीर पर दबाइए", "en": "Top middle, tap the picture of flowers" },
+      "captionSource": "template"
+    },
+    {
+      "stepId": "s5", "screen": "connect.preview", "target": "btn-send", "action": "tap", "expectNext": "connect.chat-sent",
+      "descriptor": { "region": "bottom-right", "colour": "blue", "icon": "send-arrow" },
+      "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
+      "caption": { "hi": "नीचे दाईं तरफ़, नीले तीर पर दबाइए", "en": "Bottom right, tap the blue send arrow" },
+      "captionSource": "template"
+    }
+  ],
+  "completion": { "hi": "आपने यह ख़ुद किया!", "en": "You did this yourself!" },
+  "flags": { "sensitiveContentDetected": false }
+}

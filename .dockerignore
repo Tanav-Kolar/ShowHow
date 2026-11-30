@@ -1,9 +1,15 @@
 .git
+.env
+.playwright-mcp
+.ruff_cache
 steer_docs/
 docs/
+tests/
 *.md
 !README.md
 *.mp4
 *.mov
 *.webm
 .DS_Store
+__pycache__/
+.pytest_cache/

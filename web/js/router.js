@@ -1,14 +1,21 @@
 // Screen router. One section visible at a time; navigation is declared in markup (data-goto, data-back).
 export const state = {
-  screen: 'home', app: 'system', history: [],
+  screen: 'home', sid: 'home', app: 'system', history: [],
   lang: navigator.language.startsWith('hi') ? 'hi' : 'en',
   textScale: 1,        // set by the Display slider, applied as --text-scale on #phone-frame
   sentPhoto: null,     // which gallery photo was chosen, for preview and chat-sent
-  flow: null           // { id } while a flow is active
+  alarm: { time: '8:00 AM', repeat: 'Roz', label: 'Dawai' },   // the Clock wizard's current choices
+  alarms: [],          // saved alarms (memory only)
+  ai: false            // set from /api/health
 };
 
 const frame = document.getElementById('phone-frame');
 const find = id => frame.querySelector(`[data-screen="${id}"]`);
+
+// Lessons and the screen graph name screens "app.screen" ("home" stays "home").
+export const sidOf = el => (el.dataset.app === 'system' ? el.dataset.screen : `${el.dataset.app}.${el.dataset.screen}`);
+export const sections = () => [...frame.querySelectorAll('[data-screen]')];
+export const activeSection = () => find(state.screen);
 
 export function show(id) {
   const next = find(id);
@@ -17,12 +24,13 @@ export function show(id) {
   find(prev).hidden = true;
   next.hidden = false;
   state.screen = id;
+  state.sid = sidOf(next);
   state.app = next.dataset.app;
   document.dispatchEvent(new CustomEvent('screenshow', { detail: { screen: id, prev } }));   // sync: apps fill content
   // wait one frame so layout is final before anything measures
   requestAnimationFrame(() => {
     if (state.screen === id) {
-      document.dispatchEvent(new CustomEvent('screenchange', { detail: { screen: id, app: state.app, prev } }));
+      document.dispatchEvent(new CustomEvent('screenchange', { detail: { screen: id, sid: state.sid, app: state.app, prev } }));
     }
   });
 }
