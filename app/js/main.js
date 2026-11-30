@@ -1,5 +1,6 @@
 import { state } from './router.js';
 import './apps.js';
+import './phone.js';
 
 // Boot check: the ids the runtime contract requires must exist.
 const REQUIRED = ['mic-button', 'text-intent-input', 'lang-toggle', 'phone-frame', 'guide-overlay', 'guide-caption', 'home-screen'];
