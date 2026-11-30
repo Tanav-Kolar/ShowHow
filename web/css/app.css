@@ -498,3 +498,15 @@ body.hc .g-ring { border-width: 8px; border-color: #FFE600; box-shadow: 0 0 0 99
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---- accessibility panel and its effects ---- */
+.tgl { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 18px; }
+.tgl input[type="checkbox"] { flex: none; width: 28px; height: 28px; accent-color: var(--connect); }
+.tgl-t { flex: 1; }
+.tgl.pace input { flex: none; width: 140px; height: 48px; }
+body { overflow-x: clip; }   /* a zoomed phone may reach past the edge of a narrow screen */
+#phone-frame { transition: transform .4s ease; }
+#phone-frame.zoomed { z-index: 4; }   /* above the other panels, below the sticky caption */
+@media (prefers-reduced-motion: reduce) { #phone-frame { transition: none; } }
+body.big-cap .cap-text { font-size: 28px; }
+body.big-cap .cap-reassure { font-size: 22px; }

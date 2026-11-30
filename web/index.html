@@ -82,9 +82,7 @@
       </div>
       <div id="lesson-review" role="region" aria-label="Review your lesson" hidden></div>
     </section>
-    <!-- NEEDS: stage 5 fills in the access panel and the hands-free indicator; present now so the required ids exist -->
     <section class="panel" id="access-panel" hidden></section>
-    <div id="handsfree-indicator" hidden></div>
   </aside>
 
   <div class="phone-col">
@@ -435,6 +433,7 @@
     </div>
 
     <p id="ai-status" class="ai-chip">AI: off (offline mode)</p>
+    <p id="handsfree-indicator" class="ai-chip on" role="status" hidden>Sun raha hoon / Listening</p>
 
     <form class="intent-form" id="intent-form" onsubmit="return false">
       <input type="text" id="text-intent-input" placeholder="Or type what you want to do" data-i18n-ph="placeholder" autocomplete="off" aria-label="What you want to do">

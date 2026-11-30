@@ -135,8 +135,11 @@ function fillCard() {
   $('btn-close-card').textContent = t('close');
   caption({ text: L(g.lesson.completion) });
 }
+const lessonEvent = name => document.dispatchEvent(new CustomEvent(name));   // hands-free help opens and closes the mic with these
+
 function complete() {
   g.phase = 'complete';
+  lessonEvent('lesson:end');
   clear(); hideReassure(); setChips(); fillCard();
   $('completion-card').hidden = false;
   speak(L(g.lesson.completion));
@@ -167,9 +170,19 @@ export function startLesson(lesson) {
   g = { lesson, i: 0, phase: 'guiding', paused: false, spoken: '' };
   setPaused(false);
   show();
+  lessonEvent('lesson:start');
 }
-export function stopLesson() { hideCard(); g = null; clear(); stopSpeaking(); renderIdle(); }
+export function stopLesson() { hideCard(); g = null; clear(); stopSpeaking(); renderIdle(); lessonEvent('lesson:end'); }
 export function repeat() { if (isGuiding()) { g.spoken = ''; show(); } }
+// "galti ho gayi": look at the screen the user is on, find where they are in the lesson, reassure and point again
+export function recover() {
+  if (!isGuiding()) return;
+  const j = pickStep(state.sid);
+  if (j >= 0) g.i = j;
+  show(true);
+}
+// What the guide is saying and pointing at, for "what's this blue one?" (words only; the model never sees more)
+export const stepInfo = () => ({ caption: g.instr.text(state.lang), descriptor: describe(g.instr.el) });
 export function pause() { if (isGuiding()) { g.paused = true; setPaused(true); stopSpeaking(); } }
 export function resume() { if (isGuiding()) { g.paused = false; setPaused(false); g.spoken = ''; show(); } }
 

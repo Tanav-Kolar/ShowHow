@@ -38,13 +38,20 @@ export function renderList() {
 
 const PIN = /\b(pin|otp|password)\b/i, PIN_HI = /पिन|ओटीपी|पासवर्ड/;
 
+// A request that mentions a PIN, OTP or password gets the fixed line and goes no further (never to a model).
+export function pinGuard(text) {
+  if (!PIN.test(text) && !PIN_HI.test(text)) return false;
+  notify(t('pinotp'));
+  return true;
+}
+
 // Resolves to what happened: 'empty' | 'fixed' (the PIN/OTP line) | 'teaching' | 'started' | 'unmatched'.
 // The PIN/OTP check runs here in the browser first, so a request about one never leaves the device.
 // With AI on, Sarvam reads the request; if it is off, fails, or finds nothing, the offline matcher gets its turn.
 export async function submitIntent(raw) {
   const text = raw.trim();
   if (!text) return 'empty';
-  if (PIN.test(text) || PIN_HI.test(text)) { notify(t('pinotp')); return 'fixed'; }
+  if (pinGuard(text)) return 'fixed';
   if (state.teaching) { notify(t('teachOn')); return 'teaching'; }
   const lessons = allLessons();
   const ai = state.ai ? await apiIntent(text, lessons) : null;

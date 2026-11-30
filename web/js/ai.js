@@ -42,6 +42,9 @@ export const apiIntent = (utterance, lessons) =>
 // Captions, a title, trigger phrases and a completion line for a recorded lesson. Words only: the steps are not sent back.
 export const apiCompose = (steps, appId) => json('/api/lesson/compose', { steps, appId, targetLangs: ['hi', 'en'] });
 
+// What a spoken line means while a lesson runs: { intent, reply } or null. The caller reads those two fields only.
+export const apiAssist = (utterance, caption, descriptor) => json('/api/assist', { utterance, caption, descriptor, lang: state.lang });
+
 // A Sarvam voice for this line, as an audio Blob, or null.
 export async function apiTts(text, pace) {
   const r = await post('/api/tts', {

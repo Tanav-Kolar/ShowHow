@@ -14,9 +14,10 @@ const MAX_MS = 7000;              // a request is a sentence, not a story
 let stopNow = null;               // set while listening
 
 const NOTICE = { unsupported: 'noVoice', 'no-speech': 'noSpeech', 'not-allowed': 'micBlocked', network: 'netVoice' };
-const notice = key => { $('notice').textContent = key ? t(NOTICE[key] ?? key) : ''; };
+export const notice = key => { $('notice').textContent = key ? t(NOTICE[key] ?? key) : ''; };
 
 function setListening(on) {
+  document.dispatchEvent(new CustomEvent('mic:hold', { detail: { on } }));   // hands-free help steps aside for a button request
   const btn = $('mic-button');
   btn.classList.toggle('listening', on);
   btn.setAttribute('aria-pressed', String(on));

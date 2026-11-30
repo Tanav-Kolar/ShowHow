@@ -24,6 +24,14 @@ export const STR = {
   doneSub: { en: 'You finished: {title}', hi: 'आपने पूरा किया: {title}' },
   repeat: { en: 'Do it again', hi: 'फिर से करें' },
   close: { en: 'Done', hi: 'ठीक है' },
+  stopped: { en: 'Okay, we will stop here.', hi: 'ठीक है, यहीं रोकते हैं।' },
+  handsFreeHelp: { en: 'Hands-free help', hi: 'बिना हाथ लगाए मदद' },
+  forgivingTaps: { en: 'Forgiving taps', hi: 'आसान टैप' },
+  zoomToTarget: { en: 'Zoom to target', hi: 'निशाने पर ज़ूम' },
+  largeCaptions: { en: 'Large captions', hi: 'बड़े अक्षर' },
+  highContrast: { en: 'High contrast', hi: 'ज़्यादा कंट्रास्ट' },
+  vibrateOnStep: { en: 'Vibrate on each step', hi: 'हर चरण पर कंपन' },
+  speechPace: { en: 'Speaking speed', hi: 'बोलने की गति' },
   famNote: { en: 'Papa ne khud kiya ✓ — {title}', hi: 'Papa ne khud kiya ✓ — {title}' },   // the spec's fixed wording
   pinotp: {
     en: 'Showhow kabhi PIN ya OTP nahi poochta. Ise kisi ko na batayein.',

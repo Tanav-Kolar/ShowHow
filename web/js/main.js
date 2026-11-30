@@ -7,6 +7,8 @@ import { loadGraph, initEngine } from './engine.js';
 import { loadPresets, allLessons, renderList, initIntent } from './lessons.js';
 import { initTeach } from './teach.js';
 import { initMic } from './mic.js';
+import { initAccess } from './access.js';
+import { initHandsFree } from './handsfree.js';
 import { checkHealth } from './ai.js';
 import { validate } from './validate.js';
 
@@ -20,10 +22,12 @@ if (missing.length) console.error('missing required ids:', missing);
 if (dupes.length) console.error('duplicate ids:', dupes);
 
 initEngine();
+initAccess();   // before initLang, so the switch labels get translated
 initLang();
 initIntent();
 initTeach();
 initMic();
+initHandsFree();
 try {
   const graph = await loadGraph();
   await loadPresets();

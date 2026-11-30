@@ -55,17 +55,26 @@ function playBrowser(text) {
 }
 
 // Resolves when the line has been spoken (or straight away if nothing can speak it).
+// Hands-free help listens to the 'speaking' event, so the guide never hears its own voice.
+const announce = on => document.dispatchEvent(new CustomEvent('speaking', { detail: { on } }));
+
 export async function speak(text) {
   if (!text) return;
   const mine = ++turn;
   stopAudio();
   if (ok) speechSynthesis.cancel();
-  if (state.ai && (await playSarvam(text, mine))) return;
-  if (mine === turn) await playBrowser(text);
+  announce(true);
+  try {
+    if (state.ai && (await playSarvam(text, mine))) return;
+    if (mine === turn) await playBrowser(text);
+  } finally {
+    if (mine === turn) announce(false);   // a newer line owns the event now if it is not ours
+  }
 }
 
 export function stopSpeaking() {
   turn++;
   stopAudio();
   if (ok) speechSynthesis.cancel();
+  announce(false);
 }
