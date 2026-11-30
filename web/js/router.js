@@ -6,7 +6,8 @@ export const state = {
   sentPhoto: null,     // which gallery photo was chosen, for preview and chat-sent
   alarm: { time: '8:00 AM', repeat: 'Roz', label: 'Dawai' },   // the Clock wizard's current choices
   alarms: [],          // saved alarms (memory only)
-  ai: false            // set from /api/health
+  ai: false,           // set from /api/health
+  teaching: false      // true while Teach mode is on
 };
 
 const frame = document.getElementById('phone-frame');

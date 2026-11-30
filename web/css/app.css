@@ -451,6 +451,42 @@ body.hc .g-ring { border-width: 8px; border-color: #FFE600; box-shadow: 0 0 0 99
 }
 .big-btn.quiet { background: #EDEDF0; color: var(--ink); }
 
+/* ---- Teach mode ---- */
+:root { --teach: #6B3FC4; }   /* white on this is about 7:1 */
+.teach-badge {
+  width: max-content; margin: 0 auto 10px; padding: 6px 18px; border-radius: 18px;
+  background: var(--teach); color: #fff; font-size: 18px; font-weight: 600;
+}
+.teach-badge[hidden] { display: none; }
+#phone-frame.teaching { box-shadow: 0 0 0 6px #050507, 0 0 0 9px var(--teach), 0 0 0 10px #B79BE8, 0 28px 48px -8px rgba(26, 26, 31, .4); }
+.tbtn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px;
+  border: 2px solid var(--teach); border-radius: 24px; background: #fff; color: var(--teach);
+  font-size: 18px; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.tbtn.primary, #teach-toggle[aria-pressed="true"], #record-button.on { background: var(--teach); color: #fff; }
+.tbtn input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.tbtn:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+#teach-tools { display: grid; gap: 12px; margin-top: 12px; }
+#teach-tools[hidden], #lesson-review[hidden] { display: none; }
+.hint, #teach-status, #review-msg { margin: 0; font-size: 18px; color: var(--ink-quiet); }
+#lesson-review { display: grid; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 2px solid #EEE; }
+#lesson-review h3, #lesson-review h4 { margin: 0; font-size: 20px; }
+.rv-field { display: grid; gap: 4px; font-size: 18px; font-weight: 600; }
+.rv-in { width: 100%; min-height: 48px; padding: 0 12px; border: 2px solid #C5C7CE; border-radius: 12px; background: #fff; font: inherit; font-weight: 400; color: var(--ink); }
+.rv-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.rv-step { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid #EEE; }
+.rv-where { margin: 0; font-size: 18px; font-weight: 600; }
+.rv-raw { margin: 0; font-size: 18px; font-style: italic; color: var(--ink-quiet); }
+.rv-warn { margin: 0; padding: 8px 12px; border-radius: 12px; background: #FDE7EC; color: #7A1230; font-size: 18px; }
+.tchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tchips:empty::after { content: "No phrases yet. Add a few, or the lesson name is used."; font-size: 18px; color: var(--ink-quiet); }
+.tchip { display: inline-flex; align-items: center; gap: 4px; padding: 0 0 0 14px; border-radius: 24px; background: #EDEDF0; font-size: 18px; }
+.tchip button { min-width: 48px; min-height: 48px; border: 0; border-radius: 50%; background: transparent; font-size: 24px; color: var(--ink); }
+.rv-add { display: grid; gap: 8px; }
+.rv-actions { display: flex; flex-wrap: wrap; gap: 8px; position: relative; }
+.play.quiet { background: #EDEDF0; color: var(--ink); }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }

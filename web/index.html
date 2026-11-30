@@ -72,17 +72,23 @@
       <h2 class="panel-h" data-i18n="lessons">Lessons</h2>
       <ul id="lesson-list" class="lesson-list"></ul>
     </section>
-    <!-- NEEDS: stages 3 and 5 fill these in; present now so the required ids exist -->
-    <section class="panel" id="teach-panel" hidden>
-      <button type="button" id="teach-toggle">Sikhao / Teach</button>
-      <button type="button" id="record-button">Record</button>
-      <div id="lesson-review"></div>
+    <section class="panel" id="teach-panel">
+      <h2 class="panel-h">Teach</h2>
+      <button type="button" class="tbtn" id="teach-toggle" aria-pressed="false">Sikhao / Teach</button>
+      <div id="teach-tools" hidden>
+        <p class="hint">Make a lesson for someone you care about: press Record, do the task on the phone and say what you are doing.</p>
+        <button type="button" class="tbtn" id="record-button">Record</button>
+        <p id="teach-status" role="status" aria-live="polite"></p>
+      </div>
+      <div id="lesson-review" role="region" aria-label="Review your lesson" hidden></div>
     </section>
+    <!-- NEEDS: stage 5 fills in the access panel and the hands-free indicator; present now so the required ids exist -->
     <section class="panel" id="access-panel" hidden></section>
     <div id="handsfree-indicator" hidden></div>
   </aside>
 
   <div class="phone-col">
+    <div class="teach-badge" id="teach-badge" hidden>Teaching</div>
     <div id="phone-frame" style="--text-scale:1">
       <div class="statusbar" aria-hidden="true">
         <span>10:30</span>

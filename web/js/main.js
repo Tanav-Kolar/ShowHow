@@ -5,6 +5,7 @@ import './phone.js';
 import { initLang } from './i18n.js';
 import { loadGraph, initEngine } from './engine.js';
 import { loadPresets, allLessons, renderList, initIntent } from './lessons.js';
+import { initTeach } from './teach.js';
 import { checkHealth } from './ai.js';
 import { validate } from './validate.js';
 
@@ -20,6 +21,7 @@ if (dupes.length) console.error('duplicate ids:', dupes);
 initEngine();
 initLang();
 initIntent();
+initTeach();
 try {
   const graph = await loadGraph();
   await loadPresets();

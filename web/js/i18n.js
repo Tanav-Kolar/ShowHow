@@ -10,6 +10,8 @@ export const STR = {
   step: { en: 'Step {n} of {total}', hi: 'चरण {n} / {total}' },
   replay: { en: 'Say it again', hi: 'फिर से सुनाएं' },
   play: { en: 'Play', hi: 'चलाएं' },
+  edit: { en: 'Edit', hi: 'बदलें' },
+  teachOn: { en: 'Switch back to Learn mode first.', hi: 'पहले सीखने वाले मोड में वापस जाइए।' },
   preset: { en: 'Preset', hi: 'पहले से बना' },
   family: { en: 'Recorded by family', hi: 'परिवार ने रिकॉर्ड किया' },
   unmatched: { en: "I can't teach that yet. Pick one of these:", hi: 'यह अभी मैं नहीं सिखा सकता। इनमें से चुनिए:' },

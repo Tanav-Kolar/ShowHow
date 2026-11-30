@@ -42,9 +42,14 @@ export const THRESHOLD = 0.4, MARGIN = 0.1;
 export function matchIntent(text, lessons) {
   const words = new Set(normalise(text));
   const ranked = lessons
-    .map(l => ({ lessonId: l.lessonId, score: Math.max(0, ...l.triggers.map(t => dice(words, new Set(normalise(t.text))))) }))
-    .sort((a, b) => b.score - a.score);
+    .map(l => ({
+      lessonId: l.lessonId, recorded: l.source === 'recorded',
+      score: Math.max(0, ...l.triggers.map(t => dice(words, new Set(normalise(t.text)))))
+    }))
+    .sort((a, b) => b.score - a.score || b.recorded - a.recorded);   // on a tie the family's own lesson comes first
   const [best, next] = ranked;
-  if (best && best.score >= THRESHOLD && best.score - (next?.score ?? 0) >= MARGIN) return best;
+  // a clear winner, or a family-made lesson that ties with a preset (their version should win)
+  const clear = best && (best.score - (next?.score ?? 0) >= MARGIN || (best.recorded && !next?.recorded));
+  if (best && best.score >= THRESHOLD && clear) return { lessonId: best.lessonId, score: best.score };
   return { lessonId: null, clarify: ranked.slice(0, 2).map(r => r.lessonId) };
 }

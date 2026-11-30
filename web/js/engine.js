@@ -18,6 +18,7 @@ export async function loadGraph() {
   graph = await (await fetch('/data/screen-graph.json')).json();
   return graph;
 }
+export const graphData = () => graph;
 export const isGuiding = () => g?.phase === 'guiding';
 export const guideTarget = () => (isGuiding() && !g.paused ? g.instr?.el ?? null : null);
 
@@ -93,12 +94,22 @@ function show(reassure = false) {
   }
 }
 
+// Which step lives on the screen the user is on? The next one if they just did what was expected; otherwise the
+// closest step on that screen (a recorded lesson may visit a screen twice).
+function pickStep(sid) {
+  const steps = g.lesson.steps;
+  if (sid === steps[g.i].expectNext && steps[g.i + 1]?.screen === sid) return g.i + 1;
+  let best = -1;
+  steps.forEach((s, j) => { if (s.screen === sid && (best < 0 || Math.abs(j - g.i) < Math.abs(best - g.i))) best = j; });
+  return best;
+}
+
 // The only way a step is done: the sandbox reports the screen became its expectNext.
 function onScreen(sid) {
   if (!isGuiding()) return;
   const steps = g.lesson.steps, last = steps.length - 1, was = steps[g.i];
   if (g.i === last && sid === was.expectNext) return complete();
-  const j = steps.findIndex(s => s.screen === sid);   // the screen belongs to a step: jump to that step
+  const j = pickStep(sid);   // the screen belongs to a step: go to that step
   const onTrack = sid === was.expectNext;
   if (j >= 0) g.i = j;
   show(!onTrack && sid !== was.screen);               // anywhere else is a wrong screen: reassure, then re-plan

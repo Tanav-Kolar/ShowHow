@@ -1,4 +1,5 @@
 // Lesson loading, the lesson list, and the typed-request path (the same path a spoken request will use).
+import { state } from './router.js';
 import { matchIntent } from './intent.js';
 import { startLesson, notify } from './engine.js';
 import { L, t } from './i18n.js';
@@ -22,8 +23,14 @@ export function renderList() {
     }));
     const play = Object.assign(document.createElement('button'), { type: 'button', className: 'play', textContent: t('play') });
     play.setAttribute('aria-label', `${t('play')}: ${L(lesson.title)}`);
-    play.addEventListener('click', () => startLesson(lesson));
+    play.addEventListener('click', () => (state.teaching ? notify(t('teachOn')) : startLesson(lesson)));
     li.append(name, play);
+    if (lesson.source === 'recorded') {   // family-made lessons can be opened again in Teach mode
+      const edit = Object.assign(document.createElement('button'), { type: 'button', className: 'play quiet', textContent: t('edit') });
+      edit.setAttribute('aria-label', `${t('edit')}: ${L(lesson.title)}`);
+      edit.addEventListener('click', () => document.dispatchEvent(new CustomEvent('lesson:edit', { detail: lesson })));
+      li.append(edit);
+    }
     return li;
   }));
 }
@@ -36,6 +43,7 @@ export function submitIntent(raw) {
   const text = raw.trim();
   if (!text) return 'empty';
   if (PIN.test(text) || PIN_HI.test(text)) { notify(t('pinotp')); return 'fixed'; }
+  if (state.teaching) { notify(t('teachOn')); return 'teaching'; }
   const lessons = allLessons(), r = matchIntent(text, lessons);
   if (r.lessonId) { startLesson(lessons.find(l => l.lessonId === r.lessonId)); return 'started'; }
   notify(t('unmatched'), lessons);
@@ -50,4 +58,5 @@ export function initIntent() {
     if (result === 'started' || result === 'fixed') input.value = '';   // stays filled after no match so it can be fixed
   });
   document.addEventListener('langchange', renderList);
+  document.addEventListener('lessons:changed', renderList);   // Teach mode saved or changed a lesson
 }
