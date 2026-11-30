@@ -3,14 +3,17 @@
 import { state } from './router.js';
 
 export async function checkHealth() {
+  state.aiWhy = null;   // why AI is off: 'key' (server is up, no Sarvam key) or 'offline' (server unreachable)
   try {
     const r = await fetch('/api/health', { cache: 'no-store' });
     state.ai = r.ok && (await r.json()).ai === true;
+    if (!state.ai) state.aiWhy = r.ok ? 'key' : 'offline';
   } catch {
     state.ai = false;
+    state.aiWhy = 'offline';
   }
   const chip = document.getElementById('ai-status');
-  chip.textContent = state.ai ? 'AI: on (Sarvam)' : 'AI: off (offline mode)';
+  chip.textContent = state.ai ? 'AI: on (Sarvam)' : state.aiWhy === 'key' ? 'AI: off (Sarvam key not set)' : 'AI: off (offline mode)';
   chip.classList.toggle('on', state.ai);
 }
 

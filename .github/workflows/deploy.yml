@@ -1,0 +1,56 @@
+# CI/CD: every push and pull request runs the tests; a push to main then redeploys the Cloud Run service.
+# No Google key is stored in GitHub: it signs in with Workload Identity Federation (see README, "Deploying").
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # lets the job prove to Google who it is, with no stored key
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg   # one API test converts audio
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q tests
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency: deploy-cloud-run   # one deploy at a time; a newer push waits its turn
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - id: deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: showhow
+          region: asia-south1
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          source: .
+          flags: --port=8000 --allow-unauthenticated --min-instances=1 --cpu-boost --max-instances=5
+          secrets: SARVAM_API_KEY=sarvam-api-key:latest
+      - name: Smoke test the live service
+        run: |
+          curl -fsS "${{ steps.deploy.outputs.url }}/api/health"
+          echo

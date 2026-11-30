@@ -120,7 +120,8 @@ async function finish() {
   const lesson = buildLesson(recording);
   if (!lesson.steps.length) { status('Nothing to save yet: tap through a task on the phone first.'); return; }
   if (state.ai) { status('Writing the captions…'); await polish(lesson); }
-  status(`Recorded ${lesson.steps.length} steps. Check the captions below, then save.`);
+  const noKey = state.aiWhy === 'key' ? ' AI captions: Sarvam key not set, so these are plain captions.' : '';   // the one feature here that needs a key
+  status(`Recorded ${lesson.steps.length} steps. Check the captions below, then save.${noKey}`);
   open(lesson);
 }
 

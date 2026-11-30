@@ -7,6 +7,7 @@ export const state = {
   alarm: { time: '8:00 AM', repeat: 'Roz', label: 'Dawai' },   // the Clock wizard's current choices
   alarms: [],          // saved alarms (memory only)
   ai: false,           // set from /api/health
+  aiWhy: null,         // when ai is false: 'key' (no Sarvam key on the server) or 'offline' (server unreachable)
   teaching: false      // true while Teach mode is on
 };
 
