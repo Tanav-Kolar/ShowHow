@@ -1,0 +1,14 @@
+{
+  "name": "Showhow",
+  "short_name": "Showhow",
+  "description": "Practice-mode phone coach: it shows you where to tap, and never taps for you.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2F5BEA",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

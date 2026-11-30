@@ -37,3 +37,4 @@ try {
   console.error('could not load the screen graph or lessons:', err);
 }
 checkHealth();
+navigator.serviceWorker?.register('/sw.js').catch(err => console.warn('offline mode unavailable:', err));
