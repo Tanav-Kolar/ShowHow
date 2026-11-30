@@ -3,6 +3,10 @@
     { "from": "home", "via": "app-connect", "to": "connect.chat-list" },
     { "from": "home", "via": "app-clock", "to": "clock.alarms" },
     { "from": "home", "via": "app-settings", "to": "settings.settings-list" },
+    { "from": "home", "via": "app-weather", "to": "util.weather" },
+    { "from": "home", "via": "app-calc", "to": "util.calc" },
+    { "from": "util.weather", "via": "btn-back", "to": "home" },
+    { "from": "util.calc", "via": "btn-back", "to": "home" },
 
     { "from": "connect.chat-list", "via": "contact-priya", "to": "connect.chat" },
     { "from": "connect.chat-list", "via": "contact-ravi", "to": "connect.chat-other" },

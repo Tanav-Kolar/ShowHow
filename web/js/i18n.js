@@ -7,6 +7,13 @@ export const STR = {
   placeholder: { en: 'Or type what you want to do', hi: 'या लिखिए कि क्या करना है' },
   go: { en: 'Go', hi: 'चलिए' },
   lessons: { en: 'Lessons', hi: 'पाठ' },
+  lessonsBtn: { en: 'Lessons', hi: 'पाठ' },
+  accessBtn: { en: 'Comfort', hi: 'सुविधा' },
+  accessTitle: { en: 'Comfort & Accessibility', hi: 'सुविधा और सहजता' },
+  teachBtn: { en: 'Teach Mode', hi: 'सिखाएं' },
+  teachBack: { en: 'Back to Learn', hi: 'सीखने पर लौटें' },
+  hfListening: { en: 'Listening for commands', hi: 'आदेश सुन रहा हूँ' },
+  micRest: { en: 'Tap mic to ask for help', hi: 'मदद के लिए माइक दबाएं' },
   step: { en: 'Step {n} of {total}', hi: 'चरण {n} / {total}' },
   replay: { en: 'Say it again', hi: 'फिर से सुनाएं' },
   play: { en: 'Play', hi: 'चलाएं' },
@@ -32,10 +39,10 @@ export const STR = {
   highContrast: { en: 'High contrast', hi: 'ज़्यादा कंट्रास्ट' },
   vibrateOnStep: { en: 'Vibrate on each step', hi: 'हर चरण पर कंपन' },
   speechPace: { en: 'Speaking speed', hi: 'बोलने की गति' },
-  famNote: { en: 'Papa ne khud kiya ✓ — {title}', hi: 'Papa ne khud kiya ✓ — {title}' },   // the spec's fixed wording
+  famNote: { en: 'Completed independently ✓ — {title}', hi: 'रमेश जी ने ख़ुद किया ✓ — {title}' },
   pinotp: {
-    en: 'Showhow kabhi PIN ya OTP nahi poochta. Ise kisi ko na batayein.',
-    hi: 'Showhow kabhi PIN ya OTP nahi poochta. Ise kisi ko na batayein.'
+    en: 'Showhow never asks for your PIN or OTP. Never share them with anyone.',
+    hi: 'Showhow कभी PIN या OTP नहीं पूछता। इसे किसी को न बताएं।'
   }
 };
 
@@ -48,7 +55,7 @@ export const pickReassure = () => { const set = REASSURE[state.lang] ?? REASSURE
 
 export const t = (key, vars = {}) =>
   (STR[key]?.[state.lang] ?? STR[key]?.en ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
-export const L = obj => obj?.[state.lang] ?? obj?.en ?? '';   // pick from a { hi, en } pair
+export const L = obj => obj?.[state.lang] ?? obj?.en ?? '';
 
 function applyStatic() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); el.lang = state.lang; });

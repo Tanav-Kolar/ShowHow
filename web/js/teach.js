@@ -10,6 +10,8 @@ import { apiStt, apiCompose } from './ai.js';
 import { loadRecorded, saveRecorded } from './store.js';
 import { presets } from './lessons.js';
 import { validate } from './validate.js';
+import { setIsland } from './phone.js';
+import { t } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 const frame = $('phone-frame');
@@ -41,7 +43,7 @@ function setTeaching(on) {
   $('teach-tools').hidden = !on;
   const toggle = $('teach-toggle');
   toggle.setAttribute('aria-pressed', String(on));
-  toggle.textContent = on ? 'Back to Learn mode' : 'Sikhao / Teach';
+  toggle.textContent = on ? t('teachBack') : t('teachBtn');
   if (on) { stopLesson(); go('home'); status('Press Record, then do the task on the phone while you talk.'); }
 }
 
@@ -60,6 +62,7 @@ function startRecording() {
   const r = rec = { t0: performance.now(), seq: 0, events: [], chunks: [], pending: '', lastSid: state.sid, stop: null, clip: null, jobs: [] };
   $('record-button').textContent = 'Stop';
   $('record-button').classList.add('on');
+  setIsland('recording', 'Rec · 0 taps');
   status('Recording… do the task and say what you are doing. Taps so far: 0');
   const browserNarration = () => {
     r.stop = listen({ onText: narrate, onProblem: p => status(NOTICE[p] ?? NOTICE.unsupported) });
@@ -96,6 +99,7 @@ function onTap(e) {   // capture phase, so state.sid is still the screen the tap
   if (rec.clip) cut(rec, seq);
   add({ type: 'tap', screen: state.sid, target: el.dataset.shId, label: el.dataset.shLabel ?? '',
     rect: [r.left - f.left, r.top - f.top, r.width, r.height].map(Math.round), descriptor: describe(el) });
+  setIsland('recording', `Rec · ${taps()} taps`);
   status(`Recording… taps so far: ${taps()}`);
 }
 
@@ -111,6 +115,7 @@ async function finish() {
   r.stop?.();
   $('record-button').textContent = 'Record';
   $('record-button').classList.remove('on');
+  setIsland('idle');
   if (r.clip) { const last = r.clip; r.clip = null; r.jobs.push(last.stop().then(blob => transcribe(r, blob, null))); }
   else flush(r, null);            // speech after the last tap goes to the completion notes
   if (r.jobs.length) { status('Listening to what you said…'); await Promise.allSettled(r.jobs); }

@@ -1,39 +1,49 @@
-// The mic button: press once, say what you want, and it is handled exactly like typed text.
-// With AI on, Sarvam hears a short clip; otherwise the browser's own recogniser does. A second press ends it early.
+// The mic buttons (#mic-button in phone and #companion-mic in prompt bar): press once, speak naturally,
+// stream live words, then route through AI intent analysis. A second press ends capture early.
 import { state } from './router.js';
 import { t } from './i18n.js';
 import { matchIntent } from './intent.js';
-import { allLessons, submitIntent } from './lessons.js';
+import { allLessons, submitIntent, setAiPill } from './lessons.js';
 import { canRecord, startClip, closeMic } from './audio.js';
 import { canListen, listenOnce } from './recognize.js';
 import { apiStt } from './ai.js';
 import { stopSpeaking } from './speech.js';
+import { setIsland } from './phone.js';
 
 const $ = id => document.getElementById(id);
-const MAX_MS = 7000;              // a request is a sentence, not a story
-let stopNow = null;               // set while listening
+const MAX_MS = 7000;
+let stopNow = null;
 
 const NOTICE = { unsupported: 'noVoice', 'no-speech': 'noSpeech', 'not-allowed': 'micBlocked', network: 'netVoice' };
 export const notice = key => { $('notice').textContent = key ? t(NOTICE[key] ?? key) : ''; };
 
-function setListening(on) {
-  document.dispatchEvent(new CustomEvent('mic:hold', { detail: { on } }));   // hands-free help steps aside for a button request
-  const btn = $('mic-button');
-  btn.classList.toggle('listening', on);
-  btn.setAttribute('aria-pressed', String(on));
+function setListening(on, liveText = '') {
+  document.dispatchEvent(new CustomEvent('mic:hold', { detail: { on } }));
+  $('mic-button')?.classList.toggle('listening', on);
+  $('mic-button')?.setAttribute('aria-pressed', String(on));
+  $('companion-mic')?.classList.toggle('listening', on);
+  $('companion-mic')?.setAttribute('aria-pressed', String(on));
   const label = document.querySelector('.search-pill .mic-label');
-  label.textContent = on ? t('listening') : 'Madad bulao / Call for help';
-  if (on) notice(null);
+  if (label) label.textContent = on ? (liveText || t('listening')) : t('micRest');
+  if (on) {
+    notice(null);
+    setIsland('listening', state.lang === 'hi' ? 'सुन रहा हूँ' : 'Listening');
+    setAiPill('listening', liveText ? (state.lang === 'hi' ? `सुना: "${liveText}"` : `Hearing: "${liveText}"`) : (state.lang === 'hi' ? 'बोलिए… मैं सुन रहा हूँ' : 'Speak your wish… I am listening'));
+  } else {
+    setIsland('idle');
+  }
 }
 
-// Whatever was heard goes down the same path as typed text.
 function handle(readings) {
   const text = readings[0]?.trim();
-  if (!text) { notice('no-speech'); return; }
+  if (!text) { notice('no-speech'); setAiPill('', ''); return; }
   const lessons = allLessons();
-  const best = readings.find(r => matchIntent(r, lessons).lessonId) ?? text;   // of the likely readings, prefer one that means something
+  const best = readings.find(r => matchIntent(r, lessons).lessonId) ?? text;
   $('notice').textContent = t('heard', { text: best });
-  submitIntent(best).then(result => { if (result === 'started' || result === 'fixed') $('text-intent-input').value = ''; else $('text-intent-input').value = best; });
+  submitIntent(best).then(result => {
+    if (result === 'started' || result === 'fixed') $('text-intent-input').value = '';
+    else $('text-intent-input').value = best;
+  });
 }
 
 async function listenWithSarvam() {
@@ -47,18 +57,30 @@ async function listenWithSarvam() {
     setListening(false);
     const blob = await clip.stop();
     closeMic();
+    setAiPill('analyzing', state.lang === 'hi' ? 'आवाज़ समझ रहे हैं…' : 'Transcribing your voice…');
     const text = blob.size > 1500 ? await apiStt(blob, state.lang === 'hi' ? 'hi-IN' : 'en-IN') : null;
     if (text) handle([text]);
-    else if (canListen) notice('network');       // Sarvam could not be reached: say so, typing still works
-    else notice('no-speech');
+    else if (canListen) { notice('network'); setAiPill('', ''); }
+    else { notice('no-speech'); setAiPill('', ''); }
   };
 }
 
 function listenWithBrowser() {
   setListening(true);
   const stop = listenOnce({
+    onInterim: live => {
+      $('text-intent-input').value = live;
+      setListening(true, `"${live}"`);
+    },
     onResult: handle,
-    onEnd: problem => { stopNow = null; setListening(false); if (problem) notice(problem); }
+    onEnd: problem => {
+      stopNow = null;
+      setListening(false);
+      if (problem) {
+        notice(problem);
+        setAiPill('analyzing', t(NOTICE[problem] ?? problem));
+      }
+    }
   });
   stopNow = stop;
 }
@@ -66,16 +88,24 @@ function listenWithBrowser() {
 function press() {
   if (stopNow) { stopNow(); return; }
   if (state.teaching) { $('notice').textContent = t('teachOn'); return; }
-  stopSpeaking();                 // never listen to our own voice
+  stopSpeaking();
   if (state.ai && canRecord) listenWithSarvam();
   else if (canListen) listenWithBrowser();
   else notice('unsupported');
 }
 
 export function initMic() {
-  $('mic-button').addEventListener('click', press);
+  $('mic-button')?.addEventListener('click', press);
+  $('companion-mic')?.addEventListener('click', press);
+  document.addEventListener('langchange', () => {
+    if (!stopNow) {
+      const label = document.querySelector('.search-pill .mic-label');
+      if (label) label.textContent = t('micRest');
+    }
+  });
   if (!canListen && !canRecord) {
-    $('mic-button').setAttribute('aria-disabled', 'true');
+    $('mic-button')?.setAttribute('aria-disabled', 'true');
+    $('companion-mic')?.setAttribute('aria-disabled', 'true');
     notice('unsupported');
   }
 }

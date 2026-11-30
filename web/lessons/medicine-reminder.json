@@ -46,14 +46,14 @@
       "stepId": "s4", "screen": "clock.pick-repeat", "target": "repeat-daily", "action": "tap", "expectNext": "clock.pick-label",
       "descriptor": { "region": "top", "colour": "white", "icon": "" },
       "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
-      "caption": { "hi": "ऊपर, पहला बटन — रोज़ (हर दिन) पर दबाइए", "en": "Top, tap the first button: Roz, every day" },
+      "caption": { "hi": "ऊपर, पहला बटन — Every day पर दबाइए", "en": "Top, tap Every day" },
       "captionSource": "template"
     },
     {
       "stepId": "s5", "screen": "clock.pick-label", "target": "label-dawai", "action": "tap", "expectNext": "clock.review",
       "descriptor": { "region": "top-left", "colour": "white", "icon": "" },
       "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
-      "caption": { "hi": "ऊपर बाईं तरफ़, दवाई वाले बटन (दवाई) पर दबाइए", "en": "Top left, tap Dawai, the medicine button" },
+      "caption": { "hi": "ऊपर बाईं तरफ़, Medicine बटन पर दबाइए", "en": "Top left, tap Medicine" },
       "captionSource": "template"
     },
     {

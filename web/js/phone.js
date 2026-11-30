@@ -1,13 +1,26 @@
-// The parts of a real phone the screens don't cover: swipeable home pages and the pull-down shade.
-// Touch scrolls natively; the mouse is emulated with pointer events so a laptop can swipe like a finger.
-import { state } from './router.js';
+// Phone hardware & OS surfaces: swipeable home pages, pull-down Control Center shade, Torch, Brightness, Dynamic Island.
+import { state, go } from './router.js';
+import { syncRangeVars } from './apps.js';
 
 const $ = id => document.getElementById(id);
 const frame = $('phone-frame'), pages = $('pages'), shade = $('shade');
-const dots = [...document.querySelectorAll('.dots i')];
+const dots = [...document.querySelectorAll('.dots button')];
 
 const today = new Date().toLocaleDateString(state.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 document.querySelectorAll('[data-today]').forEach(el => { el.textContent = today; });
+
+export function setIsland(mode = 'idle', label = '') {
+  const di = $('dynamic-island'), txt = $('di-text');
+  if (!di || !txt) return;
+  di.classList.remove('active', 'listening', 'analyzing', 'recording');
+  if (mode !== 'idle') {
+    di.classList.add('active', mode);
+    txt.textContent = label;
+  } else if (state.screen === 'calling' || state.screen === 'in-call') {
+    di.classList.add('active');
+    txt.textContent = 'Priya · Video';
+  }
+}
 
 // ---- home pages ----
 let drag = null, dragged = false;
@@ -29,15 +42,18 @@ window.addEventListener('pointerup', () => {
   const w = pages.clientWidth, last = pages.children.length - 1;
   const i = Math.min(last, Math.max(0, Math.round(left / w) + (dx < -50 ? 1 : dx > 50 ? -1 : 0)));
   pages.scrollTo({ left: i * w, behavior: 'smooth' });
-  setTimeout(() => { dragged = false; });   // after the click that follows a drag has been swallowed
+  setTimeout(() => { dragged = false; });
 });
 pages.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
 pages.addEventListener('scroll', () => {
   const i = Math.round(pages.scrollLeft / pages.clientWidth);
   dots.forEach((d, n) => d.classList.toggle('on', n === i));
 }, { passive: true });
+dots.forEach(d => d.addEventListener('click', () => {
+  pages.scrollTo({ left: Number(d.dataset.page) * pages.clientWidth, behavior: 'smooth' });
+}));
 
-// ---- shade: drag down from the status bar (or tap it); drag up or tap the grab bar to close ----
+// ---- shade: drag down from the status bar (or tap it); drag up or tap grab bar to close ----
 let pull = null, swiped = false;
 const isOpen = () => shade.classList.contains('open');
 const setShade = open => {
@@ -47,8 +63,8 @@ const setShade = open => {
 };
 
 frame.addEventListener('pointerdown', e => {
-  const bar = !isOpen() && e.clientY - frame.getBoundingClientRect().top < 54;   // the status bar
-  const inside = isOpen() && e.target.closest('#shade') && !e.target.closest('input');
+  const bar = !isOpen() && e.target.closest('#statusbar');
+  const inside = isOpen() && e.target.closest('#shade') && !e.target.closest('input, button');
   if (bar || inside) pull = { y: e.clientY, dy: 0, bar };
 });
 window.addEventListener('pointermove', e => {
@@ -71,13 +87,27 @@ window.addEventListener('pointerup', () => {
 shade.addEventListener('click', e => {
   if (swiped) { e.stopPropagation(); e.preventDefault(); return; }
   const tile = e.target.closest('.qs-tile');
-  if (tile) tile.setAttribute('aria-pressed', tile.getAttribute('aria-pressed') !== 'true');
-  else if (e.target.closest('.sh-grab')) setShade(false);
+  if (tile) {
+    const next = tile.getAttribute('aria-pressed') !== 'true';
+    tile.setAttribute('aria-pressed', String(next));
+    if (tile.id === 'qs-torch') frame.classList.toggle('torch-on', next);
+  } else if (e.target.closest('.sh-grab')) setShade(false);
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') setShade(false); });
 
-// any navigation (including tapping the notification) closes the shade; home always shows page 1
+$('qs-brightness')?.addEventListener('input', e => {
+  frame.style.setProperty('--screen-brightness', Number(e.target.value) / 100);
+  syncRangeVars(e.target);
+});
+
+$('hw-power')?.addEventListener('click', () => go('home'));
+$('hw-mute')?.addEventListener('click', () => {
+  setIsland('active', 'Silent');
+  setTimeout(() => setIsland('idle'), 1400);
+});
+
 document.addEventListener('screenshow', e => {
   setShade(false);
   if (e.detail.screen === 'home') pages.scrollLeft = 0;
+  setIsland('idle');
 });

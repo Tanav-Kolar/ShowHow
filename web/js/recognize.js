@@ -9,7 +9,6 @@ const tag = () => (state.lang === 'hi' ? 'hi-IN' : 'en-IN');
 const problem = e => (e === 'network' ? 'network' : e === 'no-speech' ? 'no-speech' : 'not-allowed');
 
 // Keeps listening, restarting when the browser ends a session, until the returned stop() is called.
-// onText receives each final phrase; onProblem receives 'unsupported' | 'not-allowed' | 'network'.
 export function listen({ onText, onProblem }) {
   if (!SR) { onProblem?.('unsupported'); return () => {}; }
   let on = true, rec = null;
@@ -31,19 +30,34 @@ export function listen({ onText, onProblem }) {
   return () => { on = false; try { rec?.stop(); } catch { /* already stopped */ } };
 }
 
-// One request: listens until the person stops talking, then calls onResult with up to three readings of what was said
-// (the first is the likeliest). onEnd always fires once, with a problem name or null.
-export function listenOnce({ onResult, onEnd }) {
+// One request: listens until the person stops talking, streaming live interim speech if onInterim is provided,
+// then calls onResult with up to three readings of what was said. onEnd always fires once, with a problem name or null.
+export function listenOnce({ onInterim, onResult, onEnd }) {
   if (!SR) { onEnd('unsupported'); return () => {}; }
   const rec = new SR();
-  let heard = false, bad = null;
+  let heard = false, bad = null, finalReadings = [], interimText = '';
   rec.lang = tag();
   rec.continuous = false;
-  rec.interimResults = false;
+  rec.interimResults = Boolean(onInterim);
   rec.maxAlternatives = 3;
-  rec.onresult = e => { heard = true; onResult([...e.results[0]].map(a => a.transcript)); };
+  rec.onresult = e => {
+    interimText = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) {
+        heard = true;
+        finalReadings = [...e.results[i]].map(a => a.transcript);
+      } else {
+        interimText += e.results[i][0].transcript;
+      }
+    }
+    if (!heard && interimText.trim()) onInterim?.(interimText.trim());
+  };
   rec.onerror = e => { bad = problem(e.error); };
-  rec.onend = () => onEnd(heard ? null : bad ?? 'no-speech');
+  rec.onend = () => {
+    if (heard && finalReadings.length) { onResult(finalReadings); onEnd(null); }
+    else if (interimText.trim()) { onResult([interimText.trim()]); onEnd(null); }
+    else onEnd(bad ?? 'no-speech');
+  };
   try { rec.start(); } catch { onEnd('unsupported'); }
   return () => { try { rec.stop(); } catch { /* already stopped */ } };
 }

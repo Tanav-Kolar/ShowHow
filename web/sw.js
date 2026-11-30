@@ -5,6 +5,9 @@ const CACHE = 'showhow-__BUILD_ID__';
 const SHELL = [
   '/', '/index.html', '/css/app.css', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',
   '/data/screen-graph.json', '/lessons/index.json',
+  '/icons/whatsapp.svg', '/icons/camera.svg', '/icons/google-maps.svg', '/icons/clock.svg', '/icons/settings.svg',
+  '/icons/calc.svg', '/icons/notes.svg', '/icons/weather.svg', '/icons/files.svg',
+  '/icons/phone.svg', '/icons/chrome.svg', '/icons/google-photos.svg', '/icons/yt-music.svg',
   ...['ai', 'apps', 'audio', 'access', 'commands', 'compose', 'descriptors', 'engine', 'forgive', 'handsfree', 'i18n', 'intent', 'lessons',
     'main', 'mic', 'overlay', 'phone', 'planner', 'recognize', 'router', 'speech', 'store', 'teach', 'validate'].map(n => `/js/${n}.js`)
 ];

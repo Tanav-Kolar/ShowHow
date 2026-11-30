@@ -23,9 +23,9 @@
   "steps": [
     {
       "stepId": "s1", "screen": "home", "target": "app-connect", "action": "tap", "expectNext": "connect.chat-list",
-      "descriptor": { "region": "top-left", "colour": "blue", "icon": "chat" },
+      "descriptor": { "region": "top-left", "colour": "green", "icon": "chat" },
       "narration": { "raw": "", "clean": { "hi": "", "en": "" } },
-      "caption": { "hi": "ऊपर बाईं तरफ़, नीले चैट के निशान पर दबाइए", "en": "Top left, tap the blue chat icon" },
+      "caption": { "hi": "ऊपर बाईं तरफ़, हरे WhatsApp के निशान पर दबाइए", "en": "Top left, tap the green WhatsApp icon" },
       "captionSource": "template"
     },
     {
