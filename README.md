@@ -31,6 +31,6 @@ Lessons, Teach mode, typed requests, voice commands and the accessibility panel 
 ## Tests
 
 ```
-node --test tests/        # browser logic
+node --test "tests/*.test.mjs"   # browser logic
 python3 -m pytest tests   # API
 ```
