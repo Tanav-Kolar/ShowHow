@@ -6,6 +6,7 @@ import { initLang } from './i18n.js';
 import { loadGraph, initEngine } from './engine.js';
 import { loadPresets, allLessons, renderList, initIntent } from './lessons.js';
 import { initTeach } from './teach.js';
+import { initMic } from './mic.js';
 import { checkHealth } from './ai.js';
 import { validate } from './validate.js';
 
@@ -22,6 +23,7 @@ initEngine();
 initLang();
 initIntent();
 initTeach();
+initMic();
 try {
   const graph = await loadGraph();
   await loadPresets();

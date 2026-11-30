@@ -1,17 +1,19 @@
 // Teach mode: a family member does a task in the practice phone while talking. This records the taps and the narration,
-// turns them into a lesson (compose.js), and lets them review, edit and save it.
+// turns them into a lesson (compose.js, with Sarvam polishing the words when AI is on), and lets them review, edit and save.
 import { state, go } from './router.js';
 import { describe } from './descriptors.js';
 import { buildLesson, scrub, SENSITIVE } from './compose.js';
 import { stopLesson, startLesson, graphData } from './engine.js';
 import { listen, canListen } from './recognize.js';
+import { canRecord, startClip, closeMic } from './audio.js';
+import { apiStt, apiCompose } from './ai.js';
 import { loadRecorded, saveRecorded } from './store.js';
 import { presets } from './lessons.js';
 import { validate } from './validate.js';
 
 const $ = id => document.getElementById(id);
 const frame = $('phone-frame');
-let rec = null;     // while recording: { t0, seq, events, chunks, pending, lastSid, stop }
+let rec = null;     // while recording: { t0, seq, events, chunks, pending, lastSid, stop, clip, jobs }
 let draft = null;   // the lesson being reviewed
 let exportUrl = '';
 
@@ -44,21 +46,44 @@ function setTeaching(on) {
 }
 
 // ---- recording ----
-export function narrate(text) { if (rec) rec.pending = `${rec.pending} ${text}`.trim(); }   // what was said since the last tap
+// What was said since the last tap. (Browser listening feeds this; with Sarvam each step's clip is transcribed instead.)
+export function narrate(text) { if (rec) rec.pending = `${rec.pending} ${text}`.trim(); }
 
 const add = ev => rec.events.push({ seq: ++rec.seq, t: Math.round(performance.now() - rec.t0), ...ev });
-const flush = beforeSeq => { if (rec.pending) { rec.chunks.push({ beforeSeq, text: rec.pending }); rec.pending = ''; } };
+const flush = (r, beforeSeq) => { if (r.pending) { r.chunks.push({ beforeSeq, text: r.pending }); r.pending = ''; } };
 const taps = () => rec.events.filter(e => e.type === 'tap').length;
 
 function startRecording() {
   go('home');                     // every lesson starts on the home screen
   $('lesson-review').hidden = true;
   draft = null;
-  rec = { t0: performance.now(), seq: 0, events: [], chunks: [], pending: '', lastSid: state.sid, stop: null };
-  rec.stop = listen({ onText: narrate, onProblem: p => status(NOTICE[p] ?? NOTICE.unsupported) });
+  const r = rec = { t0: performance.now(), seq: 0, events: [], chunks: [], pending: '', lastSid: state.sid, stop: null, clip: null, jobs: [] };
   $('record-button').textContent = 'Stop';
   $('record-button').classList.add('on');
-  if (canListen) status('Recording… do the task and say what you are doing. Taps so far: 0');
+  status('Recording… do the task and say what you are doing. Taps so far: 0');
+  const browserNarration = () => {
+    r.stop = listen({ onText: narrate, onProblem: p => status(NOTICE[p] ?? NOTICE.unsupported) });
+  };
+  if (state.ai && canRecord) {    // Sarvam hears the narration: one clip per step, each a complete audio file
+    startClip().then(clip => { if (rec === r) r.clip = clip; else clip.stop(); }).catch(() => { status(NOTICE['not-allowed']); });
+  } else {
+    browserNarration();
+    if (!canListen) status(NOTICE.unsupported);
+  }
+}
+
+// Cut the clip at a tap: the next clip is already running before the old one is stopped, so no speech is lost.
+async function cut(r, beforeSeq) {
+  const old = r.clip;
+  r.clip = null;
+  try { r.clip = await startClip(); } catch { r.clip = null; }
+  r.jobs.push(old.stop().then(blob => transcribe(r, blob, beforeSeq)));
+}
+
+async function transcribe(r, blob, beforeSeq) {
+  if (blob.size < 1500) return;   // silence, or a click
+  const text = await apiStt(blob, state.lang === 'hi' ? 'hi-IN' : 'en-IN');
+  if (text) r.chunks.push({ beforeSeq, text });
 }
 
 function onTap(e) {   // capture phase, so state.sid is still the screen the tap happened on
@@ -66,7 +91,9 @@ function onTap(e) {   // capture phase, so state.sid is still the screen the tap
   const el = e.target.closest('[data-sh-id]');
   if (!el || e.target.closest('#shade, #completion-card')) return;
   const f = frame.getBoundingClientRect(), r = el.getBoundingClientRect();
-  flush(rec.seq + 1);             // what was said before this tap belongs to its step
+  const seq = rec.seq + 1;
+  flush(rec, seq);                // what was said before this tap belongs to its step
+  if (rec.clip) cut(rec, seq);
   add({ type: 'tap', screen: state.sid, target: el.dataset.shId, label: el.dataset.shLabel ?? '',
     rect: [r.left - f.left, r.top - f.top, r.width, r.height].map(Math.round), descriptor: describe(el) });
   status(`Recording… taps so far: ${taps()}`);
@@ -78,18 +105,43 @@ function onScreen(e) {
   add({ type: 'screen', screen: e.detail.sid });
 }
 
-function finish() {
-  rec.stop?.();
-  flush(null);                    // speech after the last tap goes to the completion notes
-  const recording = { schema: 'showhow.recording/1', appStart: 'home', events: rec.events, narrationChunks: rec.chunks };
+async function finish() {
+  const r = rec;
   rec = null;
+  r.stop?.();
   $('record-button').textContent = 'Record';
   $('record-button').classList.remove('on');
-  // Stage 4: when state.ai is true, send `recording` to /api/lesson/compose and merge only the captions it returns.
+  if (r.clip) { const last = r.clip; r.clip = null; r.jobs.push(last.stop().then(blob => transcribe(r, blob, null))); }
+  else flush(r, null);            // speech after the last tap goes to the completion notes
+  if (r.jobs.length) { status('Listening to what you said…'); await Promise.allSettled(r.jobs); }
+  closeMic();
+
+  const recording = { schema: 'showhow.recording/1', appStart: 'home', events: r.events, narrationChunks: r.chunks };
   const lesson = buildLesson(recording);
   if (!lesson.steps.length) { status('Nothing to save yet: tap through a task on the phone first.'); return; }
+  if (state.ai) { status('Writing the captions…'); await polish(lesson); }
   status(`Recorded ${lesson.steps.length} steps. Check the captions below, then save.`);
   open(lesson);
+}
+
+// Sarvam only ever supplies words: captions, a title, phrases and a completion line. The screens and targets stay as recorded.
+async function polish(lesson) {
+  const steps = lesson.steps.map((s, i) => ({
+    index: i + 1, label: s.label, descriptor: s.descriptor, template: { hi: s.caption.hi, en: s.caption.en },
+    narration: SENSITIVE.test(s.narration.raw) ? '' : s.narration.raw   // private-sounding speech is never sent
+  }));
+  const out = await apiCompose(steps, lesson.appId);
+  if (!out) return;               // offline or failed: the template captions stand
+  out.steps.forEach(item => {
+    const step = lesson.steps[item.index - 1];
+    if (!step || item.source !== 'ai') return;
+    step.caption = { hi: item.caption.hi, en: item.caption.en };
+    step.narration.clean = { hi: item.caption.hi, en: item.caption.en };
+    step.captionSource = 'ai';
+  });
+  lesson.title = out.title;
+  lesson.triggers = out.triggers;
+  lesson.completion = out.completion;
 }
 
 // ---- review ----
@@ -121,8 +173,9 @@ function render() {
   const list = make('ol', { className: 'rv-steps' });
   draft.steps.forEach((step, i) => {
     const raw = step.narration?.raw ?? '';
+    const ai = step.captionSource === 'ai' ? ' · written with AI' : '';
     const li = make('li', { className: 'rv-step' },
-      make('p', { className: 'rv-where', textContent: `Step ${i + 1} · ${pretty(step.screen)} · tap ${step.label || step.target}` }),
+      make('p', { className: 'rv-where', textContent: `Step ${i + 1} · ${pretty(step.screen)} · tap ${step.label || step.target}${ai}` }),
       make('p', { className: 'rv-raw', textContent: raw || '(no narration)' }));
     if (SENSITIVE.test(raw)) {
       li.append(make('p', { className: 'rv-warn', textContent: 'This may contain a PIN, OTP, password or number. It will not be saved.' }));

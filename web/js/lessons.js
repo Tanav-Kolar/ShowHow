@@ -1,6 +1,7 @@
 // Lesson loading, the lesson list, and the typed-request path (the same path a spoken request will use).
 import { state } from './router.js';
 import { matchIntent } from './intent.js';
+import { apiIntent } from './ai.js';
 import { startLesson, notify } from './engine.js';
 import { L, t } from './i18n.js';
 import { loadRecorded } from './store.js';
@@ -37,24 +38,28 @@ export function renderList() {
 
 const PIN = /\b(pin|otp|password)\b/i, PIN_HI = /पिन|ओटीपी|पासवर्ड/;
 
-// Returns what happened: 'empty' | 'fixed' (the PIN/OTP line) | 'started' | 'unmatched'.
-// Typed text is checked here in the browser, so a PIN or OTP never leaves the device.
-export function submitIntent(raw) {
+// Resolves to what happened: 'empty' | 'fixed' (the PIN/OTP line) | 'teaching' | 'started' | 'unmatched'.
+// The PIN/OTP check runs here in the browser first, so a request about one never leaves the device.
+// With AI on, Sarvam reads the request; if it is off, fails, or finds nothing, the offline matcher gets its turn.
+export async function submitIntent(raw) {
   const text = raw.trim();
   if (!text) return 'empty';
   if (PIN.test(text) || PIN_HI.test(text)) { notify(t('pinotp')); return 'fixed'; }
   if (state.teaching) { notify(t('teachOn')); return 'teaching'; }
-  const lessons = allLessons(), r = matchIntent(text, lessons);
-  if (r.lessonId) { startLesson(lessons.find(l => l.lessonId === r.lessonId)); return 'started'; }
-  notify(t('unmatched'), lessons);
+  const lessons = allLessons();
+  const ai = state.ai ? await apiIntent(text, lessons) : null;
+  const chosen = lessons.find(l => l.lessonId === ai?.lessonId)                 // only an id we sent can be chosen
+    ?? lessons.find(l => l.lessonId === matchIntent(text, lessons).lessonId);   // otherwise the offline matcher
+  if (chosen) { startLesson(chosen); return 'started'; }
+  notify(ai?.clarify ? L(ai.clarify) : t('unmatched'), lessons);
   return 'unmatched';
 }
 
 export function initIntent() {
-  $('intent-form').addEventListener('submit', e => {
+  $('intent-form').addEventListener('submit', async e => {
     e.preventDefault();
     const input = $('text-intent-input');
-    const result = submitIntent(input.value);
+    const result = await submitIntent(input.value);
     if (result === 'started' || result === 'fixed') input.value = '';   // stays filled after no match so it can be fixed
   });
   document.addEventListener('langchange', renderList);

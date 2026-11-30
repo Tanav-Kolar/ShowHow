@@ -1,7 +1,8 @@
-// Speech output. Browser voices for now; a Sarvam voice replaces this path when the API is on (stage 4).
+// Speech output. With AI on the voice is Sarvam's; otherwise, or if that fails, it is the browser's own voice.
 // Speech is never the only channel: every spoken line is also written in the caption.
 import { state } from './router.js';
 import { profile } from './store.js';
+import { apiTts } from './ai.js';
 
 const ok = 'speechSynthesis' in window;
 let voices = [];
@@ -14,8 +15,32 @@ if (ok) {
 const tagOf = v => v.lang.replace('_', '-');
 const pick = prefix => voices.find(v => tagOf(v).startsWith(prefix) && v.localService) ?? voices.find(v => tagOf(v).startsWith(prefix));
 
-// Resolves when the line has been spoken (or straight away if there is no voice).
-export function speak(text) {
+let turn = 0, audio = null;
+const cache = new Map();   // the same line is only ever fetched once: replays and repeated steps cost nothing
+
+function stopAudio() { if (audio) { audio.pause(); audio = null; } }
+
+async function playSarvam(text, mine) {
+  const key = `${state.lang}|${profile.speechPace}|${text}`;
+  let url = cache.get(key);
+  if (!url) {
+    const blob = await apiTts(text, 0.9 * profile.speechPace);
+    if (!blob) return false;
+    url = URL.createObjectURL(blob);
+    cache.set(key, url);
+    if (cache.size > 40) { const [oldKey, oldUrl] = cache.entries().next().value; URL.revokeObjectURL(oldUrl); cache.delete(oldKey); }
+  }
+  if (mine !== turn) return true;            // a newer line has already started: this one is out of date, say nothing
+  return new Promise(resolve => {
+    stopAudio();
+    audio = new Audio(url);
+    audio.onended = () => resolve(true);
+    audio.onerror = () => resolve(false);
+    audio.play().catch(() => resolve(false));
+  });
+}
+
+function playBrowser(text) {
   return new Promise(resolve => {
     if (!ok || !text) return resolve();
     speechSynthesis.cancel();
@@ -29,4 +54,18 @@ export function speak(text) {
   });
 }
 
-export function stopSpeaking() { if (ok) speechSynthesis.cancel(); }
+// Resolves when the line has been spoken (or straight away if nothing can speak it).
+export async function speak(text) {
+  if (!text) return;
+  const mine = ++turn;
+  stopAudio();
+  if (ok) speechSynthesis.cancel();
+  if (state.ai && (await playSarvam(text, mine))) return;
+  if (mine === turn) await playBrowser(text);
+}
+
+export function stopSpeaking() {
+  turn++;
+  stopAudio();
+  if (ok) speechSynthesis.cancel();
+}

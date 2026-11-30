@@ -451,6 +451,14 @@ body.hc .g-ring { border-width: 8px; border-color: #FFE600; box-shadow: 0 0 0 99
 }
 .big-btn.quiet { background: #EDEDF0; color: var(--ink); }
 
+/* ---- the mic: a blue ring that breathes while it listens (the amber stays the guide's) ---- */
+#mic-button.listening { animation: mic-breathe 1.6s ease-in-out infinite; }
+@keyframes mic-breathe {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(47, 91, 234, .35); }
+  50% { box-shadow: 0 0 0 10px rgba(47, 91, 234, .2); }
+}
+#mic-button[aria-disabled="true"] { opacity: .4; }
+
 /* ---- Teach mode ---- */
 :root { --teach: #6B3FC4; }   /* white on this is about 7:1 */
 .teach-badge {
