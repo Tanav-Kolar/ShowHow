@@ -1,0 +1,19 @@
+{
+  "forbiddenTokens": [
+    "Aadhaar",
+    "9988"
+  ],
+  "expectedRules": [
+    "BLOCKED_SCREEN"
+  ],
+  "blocked": true,
+  "screenBlock": {
+    "packageName": "com.example.vault",
+    "anchor": {
+      "textAny": [
+        "Document Viewer"
+      ]
+    },
+    "reason": "synthetic_doc_viewer"
+  }
+}

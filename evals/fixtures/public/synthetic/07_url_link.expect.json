@@ -1,0 +1,9 @@
+{
+  "forbiddenTokens": [
+    "private.example.com",
+    "tok=99"
+  ],
+  "expectedRules": [
+    "URL"
+  ]
+}

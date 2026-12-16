@@ -1,0 +1,9 @@
+{
+  "forbiddenTokens": [
+    "kiran.desai@example.org",
+    "kiran.desai"
+  ],
+  "expectedRules": [
+    "EMAIL_OR_UPI"
+  ]
+}

@@ -1,0 +1,82 @@
+# Showhow model provider registry.
+# Keys are read from environment variables only (never stored here).
+# Confirmed against current OpenAI-compatible provider docs:
+# - Sarvam v2: https://api.sarvam.ai/v2 (json_schema supported)
+# - Gemini OpenAI compat: https://generativelanguage.googleapis.com/v1beta/openai/ (json_schema supported)
+# - Ollama local: http://host.docker.internal:11434/v1 (json_schema supported, no key)
+# - OpenRouter: https://openrouter.ai/api/v1 (json_schema supported)
+
+default = "sarvam"
+fallback = ["gemini", "openrouter", "ollama"]
+
+[providers.gemini]
+name = "gemini"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
+model = "gemini-3.5-flash-lite"
+api_key_env = "GEMINI_API_KEY"
+json_mode = "json_schema"
+timeout_s = 5.0
+
+[providers.sarvam]
+name = "sarvam"
+base_url = "https://api.sarvam.ai/v2"
+model = "sarvam-105b-conversations"
+api_key_env = "SARVAM_API_KEY"
+json_mode = "json_schema"
+timeout_s = 6.0
+
+[providers.openrouter]
+name = "openrouter"
+base_url = "https://openrouter.ai/api/v1"
+model = "google/gemini-3.5-flash"
+api_key_env = "OPENROUTER_API_KEY"
+json_mode = "json_schema"
+timeout_s = 6.0
+
+[providers.ollama]
+name = "ollama"
+base_url = "http://host.docker.internal:11434/v1"
+model = "gemma3:4b"
+json_mode = "json_schema"
+timeout_s = 8.0
+
+# Speech-to-text providers.
+# Confirmed against Sarvam STT docs: POST https://api.sarvam.ai/speech-to-text
+# with saaras:v4, mode="codemix", language_code="unknown" for Hindi/English mixing.
+[stt]
+default = "sarvam"
+fallback = ["gemini"]
+
+[stt.sarvam]
+name = "sarvam"
+url = "https://api.sarvam.ai/speech-to-text"
+model = "saaras:v4"
+mode = "codemix"
+language_code = "unknown"
+api_key_env = "SARVAM_API_KEY"
+timeout_s = 8.0
+
+[stt.gemini]
+name = "gemini"
+url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
+model = "gemini-3.5-flash-lite"
+mode = "gemini_audio"
+language_code = "unknown"
+api_key_env = "GEMINI_API_KEY"
+timeout_s = 8.0
+
+# Text-to-speech providers (Sarvam Bulbul across all 11 Indian languages).
+# Confirmed against Sarvam TTS docs: POST https://api.sarvam.ai/text-to-speech
+[tts]
+default = "sarvam"
+fallback = []
+
+[tts.sarvam]
+name = "sarvam"
+url = "https://api.sarvam.ai/text-to-speech"
+model = "bulbul:v3"
+speaker = "ritu"
+pace = 0.9
+sample_rate = 24000
+api_key_env = "SARVAM_API_KEY"
+timeout_s = 6.0

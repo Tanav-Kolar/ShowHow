@@ -1,0 +1,11 @@
+{
+  "app": "com.android.settings",
+  "elements": [
+    {"n": 1, "role": "button", "label": "Search settings"},
+    {"n": 2, "role": "item", "label": "Network & internet"},
+    {"n": 3, "role": "item", "label": "Connected devices"},
+    {"n": 4, "role": "item", "label": "Display & touch"},
+    {"n": 5, "role": "item", "label": "Battery"}
+  ],
+  "truncated": false
+}

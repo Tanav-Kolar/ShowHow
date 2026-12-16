@@ -1,0 +1,9 @@
+{
+  "app": "com.example.shop",
+  "elements": [
+    {"n": 1, "role": "input", "label": "Enter 6-digit OTP"},
+    {"n": 2, "role": "button", "label": "Confirm payment"},
+    {"n": 3, "role": "button", "label": "Cancel"}
+  ],
+  "truncated": false
+}

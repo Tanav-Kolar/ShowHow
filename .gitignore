@@ -1,0 +1,42 @@
+# Android / Gradle build output
+android/.gradle/
+android/build/
+android/app/build/
+android/.kotlin/
+android/captures/
+*.apk
+*.aab
+
+# Local SDK paths and IDE state
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing
+*.jks
+*.keystore
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+
+# Evals: private fixtures, raw audits, private reports, and generated results are never committed
+evals/fixtures/private/
+canaries.txt
+evals/reports/sanitizer-report.private.html
+evals/results/
+*.audit.json
+
+# Server runtime telemetry and opt-in local dev traces (never committed)
+server/logs/
+
+.agents/

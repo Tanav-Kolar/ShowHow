@@ -1,0 +1,11 @@
+{
+  "app": "com.android.settings",
+  "elements": [
+    {"n": 1, "role": "button", "label": "Navigate up"},
+    {"n": 2, "role": "item", "label": "Internet"},
+    {"n": 3, "role": "toggle", "label": "Wi-Fi"},
+    {"n": 4, "role": "item", "label": "SIMs"},
+    {"n": 5, "role": "toggle", "label": "Airplane mode"}
+  ],
+  "truncated": false
+}

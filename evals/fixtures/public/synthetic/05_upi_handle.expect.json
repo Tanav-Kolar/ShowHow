@@ -1,0 +1,9 @@
+{
+  "forbiddenTokens": [
+    "ananya.verma@okhdfcbank",
+    "ananya"
+  ],
+  "expectedRules": [
+    "EMAIL_OR_UPI"
+  ]
+}

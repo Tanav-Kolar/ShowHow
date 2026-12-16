@@ -1,0 +1,9 @@
+{
+  "forbiddenTokens": [
+    "98111",
+    "22334"
+  ],
+  "expectedRules": [
+    "DIGITS"
+  ]
+}

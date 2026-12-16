@@ -1,0 +1,24 @@
+name: Feature Request
+description: Propose an improvement or new capability for Showhow
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the feature or improvement and who it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety & Privacy Check
+      description: Confirm this respects Showhow's read-only boundary (no automated tapping/typing) and zero on-disk user data persistence.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any alternative designs or tradeoffs.

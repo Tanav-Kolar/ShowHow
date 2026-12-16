@@ -1,0 +1,10 @@
+{
+  "forbiddenTokens": [
+    "Hidden Secret",
+    "Static Header"
+  ],
+  "expectedRules": [
+    "INVISIBLE",
+    "NOT_ACTIONABLE"
+  ]
+}

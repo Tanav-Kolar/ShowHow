@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Boundaries (the app never acts for the user, never uses SYSTEM_ALERT_WINDOW)
+        run: "! grep -rn -E 'performAction|dispatchGesture|SYSTEM_ALERT_WINDOW' android/app/src/main android/core-contract/src/main android/core-sanitizer/src/main android/core-guidance/src/main"
+      - name: Egress choke point (network APIs only allowed inside core-network)
+        run: "! grep -rn -E 'HttpURLConnection|java\\.net\\.URL\\(|\\bSocket\\b|openConnection' android/app/src/main android/core-contract/src/main android/core-sanitizer/src/main android/core-guidance/src/main"
+      - name: Privacy (private fixtures, canaries, raw audits, private report, and private text in results are never tracked)
+        run: |
+          test -z "$(git ls-files 'evals/fixtures/private/**' '*canaries.txt' '*sanitizer-report.private.html' '*.audit.json')"
+          if [ -n "$(git ls-files 'evals/results/**')" ]; then
+            ! grep -rn -E '"(elements|rawText|rawDesc|masked_text)"' $(git ls-files 'evals/results/**')
+          fi
+      - name: Build debug APK and run unit tests
+        working-directory: android
+        run: ./gradlew assembleDebug testDebugUnitTest :core-contract:test :core-sanitizer:test :core-guidance:test
+
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - working-directory: evals
+        run: |
+          pip install -e '.[test]'
+          pytest
+          python -m showhow_evals run --baselines --fixtures public --suite all --out-dir /tmp/showhow-ci-eval
+
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - working-directory: server
+        run: |
+          pip install -r requirements.txt pytest httpx
+          PYTHONPATH=. pytest -v
+      - run: docker build .

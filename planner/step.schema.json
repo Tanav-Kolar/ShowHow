@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showhow.app/schemas/step.schema.json",
+  "title": "Showhow Step Output",
+  "contractVersion": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "n", "hint", "expected", "confidence"],
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": ["point", "done", "unsure", "refuse"]
+    },
+    "n": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "hint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hi", "en"],
+      "properties": {
+        "hi": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "en": {
+          "type": "string",
+          "maxLength": 80
+        }
+      }
+    },
+    "expected": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    }
+  }
+}

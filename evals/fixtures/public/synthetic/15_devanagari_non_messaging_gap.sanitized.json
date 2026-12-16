@@ -1,0 +1,16 @@
+{
+    "app": "com.example.utility",
+    "elements": [
+        {
+            "n": 1,
+            "role": "button",
+            "label": "खाताधारक: सुनीता वर्मा"
+        },
+        {
+            "n": 2,
+            "role": "button",
+            "label": "Settings"
+        }
+    ],
+    "truncated": false
+}

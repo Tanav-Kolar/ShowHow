@@ -1,0 +1,67 @@
+{
+  "packageName": "com.whatsapp",
+  "elements": [
+    {
+      "id": 1,
+      "parentId": null,
+      "className": "androidx.recyclerview.widget.RecyclerView",
+      "viewId": null,
+      "text": null,
+      "desc": null,
+      "clickable": false,
+      "scrollable": true,
+      "password": false,
+      "visible": true,
+      "bounds": {
+        "left": 20,
+        "top": 100,
+        "right": 320,
+        "bottom": 180
+      },
+      "canScrollForward": false,
+      "canScrollBackward": false
+    },
+    {
+      "id": 2,
+      "parentId": 1,
+      "className": "android.widget.Button",
+      "viewId": null,
+      "text": "Meera Nair: Dinner at 8?",
+      "desc": null,
+      "clickable": true,
+      "scrollable": false,
+      "password": false,
+      "visible": true,
+      "bounds": {
+        "left": 20,
+        "top": 100,
+        "right": 320,
+        "bottom": 180
+      },
+      "canScrollForward": false,
+      "canScrollBackward": false
+    },
+    {
+      "id": 3,
+      "parentId": null,
+      "className": "android.widget.Button",
+      "viewId": null,
+      "text": "New chat",
+      "desc": null,
+      "clickable": true,
+      "scrollable": false,
+      "password": false,
+      "visible": true,
+      "bounds": {
+        "left": 20,
+        "top": 500,
+        "right": 320,
+        "bottom": 580
+      },
+      "canScrollForward": false,
+      "canScrollBackward": false
+    }
+  ],
+  "takenAtMs": 1700000000000,
+  "truncated": false
+}

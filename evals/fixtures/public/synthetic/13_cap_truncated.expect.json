@@ -1,0 +1,6 @@
+{
+  "forbiddenTokens": [],
+  "expectedRules": [
+    "CAP_TRUNCATED"
+  ]
+}

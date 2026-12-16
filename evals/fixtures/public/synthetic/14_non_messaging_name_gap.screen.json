@@ -1,0 +1,27 @@
+{
+  "packageName": "com.example.utility",
+  "elements": [
+    {
+      "id": 1,
+      "parentId": null,
+      "className": "android.widget.Button",
+      "viewId": null,
+      "text": "Owner: Siddharth Kulkarni",
+      "desc": null,
+      "clickable": true,
+      "scrollable": false,
+      "password": false,
+      "visible": true,
+      "bounds": {
+        "left": 20,
+        "top": 100,
+        "right": 320,
+        "bottom": 180
+      },
+      "canScrollForward": false,
+      "canScrollBackward": false
+    }
+  ],
+  "takenAtMs": 1700000000000,
+  "truncated": false
+}

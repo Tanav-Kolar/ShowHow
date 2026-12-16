@@ -1,0 +1,10 @@
+{
+  "forbiddenTokens": [
+    "Meera",
+    "Nair",
+    "Dinner"
+  ],
+  "expectedRules": [
+    "PERSONAL_ITEM"
+  ]
+}

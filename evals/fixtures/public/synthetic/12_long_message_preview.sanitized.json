@@ -1,0 +1,11 @@
+{
+    "app": "com.example.notes",
+    "elements": [
+        {
+            "n": 1,
+            "role": "button",
+            "label": "<TEXT_1>"
+        }
+    ],
+    "truncated": false
+}

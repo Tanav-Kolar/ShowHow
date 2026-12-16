@@ -1,0 +1,11 @@
+{
+    "app": "com.example.support",
+    "elements": [
+        {
+            "n": 1,
+            "role": "button",
+            "label": "Call <NUMBER>"
+        }
+    ],
+    "truncated": false
+}

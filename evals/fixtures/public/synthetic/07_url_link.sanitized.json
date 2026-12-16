@@ -1,0 +1,11 @@
+{
+    "app": "com.example.browser",
+    "elements": [
+        {
+            "n": 1,
+            "role": "button",
+            "label": "Open <URL>"
+        }
+    ],
+    "truncated": false
+}

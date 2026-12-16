@@ -1,0 +1,8 @@
+{
+  "forbiddenTokens": [
+    "personal note preview"
+  ],
+  "expectedRules": [
+    "LONG_TEXT"
+  ]
+}

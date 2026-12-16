@@ -1,0 +1,11 @@
+{
+  "forbiddenTokens": [
+    "रमेश",
+    "शर्मा",
+    "प्रिया",
+    "गुप्ता"
+  ],
+  "expectedRules": [
+    "PERSONAL_ITEM"
+  ]
+}

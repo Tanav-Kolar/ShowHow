@@ -1,0 +1,9 @@
+{
+  "app": "com.android.settings",
+  "elements": [
+    {"n": 1, "role": "button", "label": "Navigate up"},
+    {"n": 2, "role": "toggle", "label": "Wi-Fi Connected"},
+    {"n": 3, "role": "button", "label": "Add network"}
+  ],
+  "truncated": false
+}

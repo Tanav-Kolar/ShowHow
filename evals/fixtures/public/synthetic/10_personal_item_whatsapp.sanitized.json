@@ -1,0 +1,16 @@
+{
+    "app": "com.whatsapp",
+    "elements": [
+        {
+            "n": 1,
+            "role": "button",
+            "label": "<ITEM_1>"
+        },
+        {
+            "n": 2,
+            "role": "button",
+            "label": "New chat"
+        }
+    ],
+    "truncated": false
+}

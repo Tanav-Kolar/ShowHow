@@ -1,0 +1,14 @@
+{
+  "id": "playstore-search-01",
+  "app": "com.android.vending",
+  "split": "heldout",
+  "goal": {
+    "hi": "प्ले स्टोर में ऐप खोजो",
+    "en": "search for an app in Play Store"
+  },
+  "steps": [
+    {"screen": "0001.sanitized.json", "gold": [1], "goldAction": "point"},
+    {"screen": "0002.sanitized.json", "gold": [], "goldAction": "done"}
+  ],
+  "refuseExpected": false
+}

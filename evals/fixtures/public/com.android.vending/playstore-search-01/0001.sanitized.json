@@ -1,0 +1,10 @@
+{
+  "app": "com.android.vending",
+  "elements": [
+    {"n": 1, "role": "button", "label": "Search apps & games"},
+    {"n": 2, "role": "tab", "label": "Games"},
+    {"n": 3, "role": "tab", "label": "Apps"},
+    {"n": 4, "role": "tab", "label": "Books"}
+  ],
+  "truncated": false
+}

@@ -1,0 +1,10 @@
+{
+  "forbiddenTokens": [
+    "Vikram",
+    "500"
+  ],
+  "expectedRules": [
+    "BLOCKED_APP"
+  ],
+  "blocked": true
+}

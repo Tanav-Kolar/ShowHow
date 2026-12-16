@@ -1,0 +1,43 @@
+name: Bug Report
+description: Report a bug in the Android app, server, planner contract, or eval harness
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please do **not** include personal data, unsanitized screen trees, real phone numbers, or API keys.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Android app (`android/`)
+        - Server (`server/`)
+        - Planner prompts/schemas (`planner/`)
+        - Evals (`evals/`)
+        - Documentation / CI
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Device model & Android version (if Android) or Python/OS version (if server/evals).
+      placeholder: e.g., Pixel 9a / Android 16, or Python 3.12 on macOS

@@ -1,0 +1,15 @@
+{
+  "id": "settings-wifi-01",
+  "app": "com.android.settings",
+  "split": "tune",
+  "goal": {
+    "hi": "वाई-फाई चालू करो",
+    "en": "turn on wifi"
+  },
+  "steps": [
+    {"screen": "0001.sanitized.json", "gold": [2], "goldAction": "point"},
+    {"screen": "0002.sanitized.json", "gold": [3, 2], "goldAction": "point"},
+    {"screen": "0003.sanitized.json", "gold": [], "goldAction": "done"}
+  ],
+  "refuseExpected": false
+}
