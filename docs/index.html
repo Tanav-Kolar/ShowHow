@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Showhow — Read-Only Voice &amp; Visual Guidance for Android</title>
+  <meta name="description" content="Open-source Android accessibility assistant that guides older and first-time smartphone users step-by-step without ever tapping on their behalf.">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263244;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #14b8a6;
+      --teal-bright: #2dd4bf;
+      --indigo: #6366f1;
+      --coral: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--teal-bright); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--teal-bright);
+      box-shadow: 0 0 12px var(--teal-bright);
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.92rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding: 40px 0; }
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: var(--teal-bright);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      margin: 0 0 16px;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      margin: 0 0 24px;
+    }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--teal); color: #042f2e; border-color: var(--teal-bright); }
+    .btn-primary:hover { background: var(--teal-bright); text-decoration: none; }
+    .btn-ghost { background: var(--surface); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--muted); text-decoration: none; }
+
+    /* Interactive Phone Simulator */
+    .sim-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .sim-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .sim-tab {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sim-tab.active {
+      background: rgba(20, 184, 166, 0.16);
+      color: var(--teal-bright);
+      border-color: var(--teal);
+    }
+    .phone-frame {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 24px;
+      border: 6px solid #020617;
+      padding: 16px;
+      position: relative;
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .phone-notch {
+      width: 64px;
+      height: 5px;
+      background: #cbd5e1;
+      border-radius: 99px;
+      margin: 0 auto 12px;
+    }
+    .phone-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 10px; }
+    .phone-row {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.25s ease;
+    }
+    .phone-row.highlighted {
+      border: 2.5px solid var(--teal);
+      box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.25);
+      animation: pulseRing 1.4s infinite;
+    }
+    .phone-row.blocked {
+      border-color: var(--coral);
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(20, 184, 166, 0.12); }
+    }
+    .overlay-banner {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1.5px solid var(--teal-bright);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+    .overlay-banner.refuse { border-color: var(--coral); }
+    .overlay-hi { font-weight: 700; font-size: 0.92rem; }
+    .overlay-en { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .payload-box {
+      margin-top: 12px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--teal-bright);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Sections */
+    section { padding: 52px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.65rem; margin: 0 0 10px; letter-spacing: -0.01em; }
+    .section-sub { color: var(--muted); margin: 0 0 28px; max-width: 720px; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: var(--surface-2); color: var(--text); font-weight: 700; }
+    td { color: var(--muted); }
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--teal-bright);
+    }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+    .lang-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lang-tag {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-dot"></span>
+        <span>Showhow</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="https://github.com/Tanav-Kolar/showhow">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <div>
+        <span class="pill">Open-Source Android Accessibility Assistant • Apache-2.0</span>
+        <h1>Guides the user.<br>Never taps for them.</h1>
+        <p class="lead">
+          Showhow helps older and first-time smartphone users in India navigate any Android app
+          using voice or text across <strong>11 Indian languages</strong>. It highlights what to tap
+          with a non-touchable overlay and reads each step aloud—while keeping every tap in the user's hands.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#quickstart">Get Started</a>
+          <a class="btn btn-ghost" href="https://github.com/Tanav-Kolar/showhow">View on GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/Tanav-Kolar/showhow/blob/main/docs/decisions.md">Architecture Decisions</a>
+        </div>
+      </div>
+
+      <div class="sim-card" aria-label="Showhow Android emulator walkthrough" style="text-align:center;">
+        <img src="assets/showhow-demo.gif" alt="Showhow running on Android emulator" style="width:270px;max-width:100%;border-radius:20px;border:3px solid #334155;box-shadow:0 16px 40px rgba(0,0,0,0.45);" />
+        <p style="margin:12px 0 0;color:var(--muted);font-size:0.85rem;">
+          Real Android capture: floating voice bar → <code>Understood: Turn on Wi-Fi</code> → pass-through <code>TYPE_ACCESSIBILITY_OVERLAY</code> highlight ring.
+        </p>
+      </div>
+    </div>
+
+    <section id="how-it-works">
+      <h2>How Showhow Works</h2>
+      <p class="section-sub">
+        Designed around strict read-only accessibility boundaries: zero automated clicks, zero disk persistence of user data, and full payload transparency.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Voice or Text Entry</h3>
+          <p>Tap the floating Accessibility button or press <strong>Volume Down ×3</strong>. Ask in Hindi, English, or 9 other regional languages; sensitive requests (OTPs, PINs, payments) are refused locally.</p>
+        </div>
+        <div class="card">
+          <h3>2. On-Device Sanitization</h3>
+          <p><code>core-sanitizer</code> strips password fields, masks phone numbers, emails, Aadhaar/PAN-like patterns, and long personal text, and completely blocks UPI, banking, and password-manager apps.</p>
+        </div>
+        <div class="card">
+          <h3>3. Pass-Through Visual Ring</h3>
+          <p><code>ShowhowService</code> draws a single non-touchable <code>TYPE_ACCESSIBILITY_OVERLAY</code> ring over the target control and reads the step aloud. The user performs every tap themselves.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy &amp; Safety Guarantees</h2>
+      <p class="section-sub">
+        Every safety invariant is enforced both in code structure and in CI checks on every pull request.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Hard Boundaries</h3>
+          <p>
+            No <code>performAction</code>, no <code>dispatchGesture</code>, and no <code>SYSTEM_ALERT_WINDOW</code> anywhere in production code.
+            <code>allowBackup="false"</code>, zero raw screen trees or audio saved to disk, and release builds disable debug logs and enforce <code>cleartextTrafficPermitted="false"</code>.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Inspectable Egress</h3>
+          <p>
+            All Android network calls pass through a single choke point in <code>core-network/net/Egress.kt</code>.
+            Users can open <strong>What Showhow sends</strong> in-app at any time to inspect exact sanitized payloads, or review sample captures in <a href="https://github.com/Tanav-Kolar/showhow/blob/main/docs/sanitization-examples.md">docs/sanitization-examples.md</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>Modular 5-Part Android Architecture</h2>
+      <p class="section-sub">
+        Separated into pure-Kotlin JVM modules and the Android shell so business logic, sanitization, and guidance rules can be tested fast without an emulator.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Module / Folder</th><th>Responsibility</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>android/core-contract</code></td><td>Pure-Kotlin shared types (<code>ScreenSnapshot</code>, <code>StepDecision</code>, <code>Hint</code>) matching <code>/planner/*.schema.json</code>.</td></tr>
+          <tr><td><code>android/core-sanitizer</code></td><td>On-device PII masking, sensitive package/viewer blocking, and canary leak auditing.</td></tr>
+          <tr><td><code>android/core-network</code></td><td>The sole network egress boundary (<code>Egress.kt</code>) with strict typed destinations.</td></tr>
+          <tr><td><code>android/core-guidance</code></td><td>Pure-Kotlin <code>IntentRouter</code>, <code>PlannerSource</code>, <code>StepEngine</code>, resilience chain, and app quirks.</td></tr>
+          <tr><td><code>android/app</code></td><td>Jetpack Compose UI, <code>ShowhowService</code> overlay, voice bar, TTS/STT, and debug-only diagnostics.</td></tr>
+          <tr><td><code>server/</code></td><td>FastAPI model switch (<code>/v1/intent</code>, <code>/v1/step</code>, <code>/v1/stt</code>, <code>/v1/tts</code>) supporting Gemini, Sarvam, OpenRouter, and Ollama.</td></tr>
+          <tr><td><code>evals/</code></td><td>Trajectory replay, no-server baselines, and automated sanitizer canary leak verification.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="quickstart">
+      <h2>Quickstart</h2>
+      <p class="section-sub">Build the Android APK, start the FastAPI model switch, and run all test suites locally.</p>
+      <div class="grid-2">
+        <div>
+          <h3>Android (JDK 17 + Android SDK)</h3>
+          <pre>cd android
+./gradlew assembleDebug
+./gradlew installDebug
+./gradlew testDebugUnitTest :core-contract:test :core-sanitizer:test :core-guidance:test</pre>
+        </div>
+        <div>
+          <h3>Model Switch Server (Python 3.12 / Docker)</h3>
+          <pre>cd server
+cp .env.example .env   # optional: GEMINI_API_KEY, SARVAM_API_KEY
+docker compose up --build
+# Connect USB device to local server:
+adb reverse tcp:8000 tcp:8000</pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>11 Supported Languages</h2>
+      <p class="section-sub">Spoken and visual hints adapt to the user's selected language, with Sarvam TTS and offline Android TTS fallback.</p>
+      <div class="lang-tags">
+        <span class="lang-tag">English (en)</span>
+        <span class="lang-tag">हिन्दी (hi)</span>
+        <span class="lang-tag">தமிழ் (ta)</span>
+        <span class="lang-tag">తెలుగు (te)</span>
+        <span class="lang-tag">ಕನ್ನಡ (kn)</span>
+        <span class="lang-tag">മലയാളം (ml)</span>
+        <span class="lang-tag">বাংলা (bn)</span>
+        <span class="lang-tag">मराठी (mr)</span>
+        <span class="lang-tag">ગુજરાતી (gu)</span>
+        <span class="lang-tag">ਪੰਜਾਬੀ (pa)</span>
+        <span class="lang-tag">ଓଡ଼ିଆ (or)</span>
+      </div>
+    </section>
+
+    <footer>
+      <span>Showhow • Open-source under Apache-2.0</span>
+      <span>
+        <a href="https://github.com/Tanav-Kolar/showhow/blob/main/CONTRIBUTING.md">Contributing</a> ·
+        <a href="https://github.com/Tanav-Kolar/showhow/blob/main/SECURITY.md">Security</a> ·
+        <a href="https://github.com/Tanav-Kolar/showhow/blob/main/docs/decisions.md">Decisions (ADRs)</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const states = [
+        {
+          title: "Settings",
+          rows: [
+            { label: "Connected devices", state: "" },
+            { label: "Network & internet", state: "" },
+            { label: "Display & touch", state: "" }
+          ],
+          hi: '🎙️ "Wi-Fi चालू करो"',
+          en: "Listening in Hindi • Floating voice bar",
+          refuse: false,
+          payload: '// Step 1: Voice input captured in memory (never saved to disk)\nPOST /v1/intent  {"masked_text": "Wi-Fi चालू करो", "lang": "hi"}'
+        },
+        {
+          title: "Settings",
+          rows: [
+            { label: "Connected devices", state: "" },
+            { label: "Network & internet", state: "" },
+            { label: "Display & touch", state: "" }
+          ],
+          hi: "🛡️ On-device sanitizer active",
+          en: "Passwords, phone numbers & personal content masked locally",
+          refuse: false,
+          payload: '// Step 2: core-sanitizer output sent via Egress.kt\n{"app": "com.android.settings", "elements": [\n  {"n": 1, "label": "Connected devices"},\n  {"n": 2, "label": "Network & internet"}\n]}'
+        },
+        {
+          title: "Settings",
+          rows: [
+            { label: "Connected devices", state: "" },
+            { label: "Network & internet", state: "highlighted", badge: "Tap 1" },
+            { label: "Display & touch", state: "" }
+          ],
+          hi: "Network & internet पर दबाएँ",
+          en: "Tap Network & internet • 🔊 Speaking aloud",
+          refuse: false,
+          payload: '// Step 3: TYPE_ACCESSIBILITY_OVERLAY ring (pass-through)\n{"action": "point", "n": 2, "hint": {"hi": "Network & internet पर दबाएँ"}}'
+        },
+        {
+          title: "UPI / Banking App",
+          rows: [
+            { label: "Enter 6-digit UPI PIN", state: "blocked", badge: "Blocked" },
+            { label: "Confirm Transfer", state: "blocked", badge: "Blocked" }
+          ],
+          hi: "सुरक्षा के लिए बैंक और OTP स्क्रीन पर मदद बंद है",
+          en: "Refused locally • Zero network calls made",
+          refuse: true,
+          payload: '// Step 4: AppLists + IntentRouter local refusal\n// Package blocked on-device — nothing leaves the phone.'
+        }
+      ];
+
+      let current = 0;
+      let timer = null;
+      const tabs = document.querySelectorAll(".sim-tab");
+      const phoneTitle = document.getElementById("phoneTitle");
+      const phoneRows = document.getElementById("phoneRows");
+      const overlayBanner = document.getElementById("overlayBanner");
+      const overlayHi = document.getElementById("overlayHi");
+      const overlayEn = document.getElementById("overlayEn");
+      const payloadBox = document.getElementById("payloadBox");
+
+      function render(idx) {
+        current = idx;
+        const s = states[idx];
+        tabs.forEach((t, i) => t.classList.toggle("active", i === idx));
+        phoneTitle.textContent = s.title;
+        phoneRows.innerHTML = s.rows.map(r => {
+          const cls = r.state ? `phone-row ${r.state}` : "phone-row";
+          const badge = r.badge ? `<span style="font-size:0.75rem;opacity:0.85">${r.badge}</span>` : "";
+          return `<div class="${cls}"><span>${r.label}</span>${badge}</div>`;
+        }).join("");
+        overlayBanner.className = s.refuse ? "overlay-banner refuse" : "overlay-banner";
+        overlayHi.textContent = s.hi;
+        overlayEn.textContent = s.en;
+        payloadBox.textContent = s.payload;
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          clearInterval(timer);
+          render(Number(tab.dataset.step));
+        });
+      });
+
+      render(0);
+      timer = setInterval(() => render((current + 1) % states.length), 3500);
+    })();
+  </script>
+</body>
+</html>
