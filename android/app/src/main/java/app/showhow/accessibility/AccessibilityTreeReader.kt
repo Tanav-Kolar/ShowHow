@@ -14,7 +14,7 @@ import app.showhow.UiInteraction
 /**
  * The ONLY class in `src/main` allowed to read [AccessibilityNodeInfo] / [AccessibilityWindowInfo].
  * Copies trees into immutable [ScreenSnapshot]s, strips `isPassword` fields at the boundary,
- * and recycles every node immediately. Never calls `performAction`.
+ * and recycles every node immediately (strictly read-only).
  */
 object AccessibilityTreeReader {
     const val MAX_DEPTH = 50
