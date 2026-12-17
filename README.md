@@ -11,7 +11,7 @@ Helps older and first-time smartphone users navigate any app in 11 Indian langua
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](server/requirements.txt)
 [![Languages: 11](https://img.shields.io/badge/Languages-11%20Indian%20%2B%20EN-teal.svg)](#supported-languages)
 
-[Live Docs &amp; Interactive Demo](https://tanav-kolar.github.io/showhow/) · [Architecture Decisions](docs/decisions.md) · [Sanitization Examples](docs/sanitization-examples.md) · [Contributing](CONTRIBUTING.md)
+[Live Docs &amp; Interactive Demo](https://tanav-kolar.github.io/ShowHow/) · [Architecture Decisions](docs/decisions.md) · [Sanitization Examples](docs/sanitization-examples.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
