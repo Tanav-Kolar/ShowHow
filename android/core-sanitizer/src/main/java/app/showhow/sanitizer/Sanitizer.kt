@@ -7,7 +7,7 @@ import kotlinx.serialization.json.Json
 /**
  * Pure-Kotlin on-device screen sanitizer.
  *
- * Accepted limitation (DEC-016): rule-based name detection cannot reliably spot a person's name
+ * Accepted limitation (DEC-010): rule-based name detection cannot reliably spot a person's name
  * displayed outside [AppLists.PERSONAL_CONTENT_PACKAGES].
  */
 object Sanitizer {

@@ -5,7 +5,7 @@
 **Read-only voice and visual guidance for Android.**  
 Helps older and first-time smartphone users navigate any app in 11 Indian languages — without ever tapping, typing, or scrolling on their behalf.
 
-[![CI](https://github.com/Tanav-Kolar/showhow/actions/workflows/ci.yml/badge.svg)](https://github.com/Tanav-Kolar/showhow/actions/workflows/ci.yml)
+[![CI](https://github.com/Tanav-Kolar/ShowHow/actions/workflows/ci.yml/badge.svg)](https://github.com/Tanav-Kolar/ShowHow/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Android API 26+](https://img.shields.io/badge/Android-API%2026%2B-3DDC84.svg)](android/app/build.gradle.kts)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](server/requirements.txt)

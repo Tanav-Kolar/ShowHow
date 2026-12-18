@@ -12,7 +12,7 @@ import androidx.compose.runtime.setValue
 import java.util.Locale
 
 /**
- * Minimal local preferences (DEC-044).
+ * Minimal local preferences (DEC-003).
  * Stores ONLY non-sensitive app settings (language, onboarding state, voice toggles).
  * Never stores screen snapshots, UI text, audio, transcripts, or PII.
  */

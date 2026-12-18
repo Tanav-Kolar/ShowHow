@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security & Privacy Vulnerabilities
-    url: https://github.com/Tanav-Kolar/showhow/security/advisories/new
+    url: https://github.com/Tanav-Kolar/ShowHow/security/advisories/new
     about: Please report security or privacy issues privately via GitHub Security Advisories instead of opening a public issue.

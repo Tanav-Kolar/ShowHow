@@ -466,21 +466,21 @@
           <pre><code>{
   "app": "com.whatsapp",
   "elements": [
-    {"text": "Rohan Sharma", "role": "title"},
-    {"text": "Hey, OTP is 482910 for +91 98765 43210"},
-    {"text": "secret123", "isPassword": true}
+    {"text": "Rohan Sharma", "insideScrollable": true},
+    {"text": "Call +91 98765 43210", "className": "Button"},
+    {"text": "secret123", "password": true}
   ]
 }</code></pre>
         </div>
         <div class="panel">
-          <span class="diff-label diff-safe">Sent to planner (sanitized)</span>
+          <span class="diff-label diff-safe">Sent to planner (password dropped)</span>
           <pre><code>{
   "app": "com.whatsapp",
   "elements": [
-    {"n": 1, "role": "title", "label": "[PERSON]"},
-    {"n": 2, "role": "text",  "label": "[MASKED]"},
-    {"n": 3, "role": "input", "label": "[PASSWORD]"}
-  ]
+    {"n": 1, "role": "list_item", "label": "&lt;ITEM_1&gt;"},
+    {"n": 2, "role": "button",    "label": "Call &lt;NUMBER&gt;"}
+  ],
+  "truncated": false
 }</code></pre>
         </div>
       </div>

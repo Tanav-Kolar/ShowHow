@@ -187,7 +187,7 @@ class AndroidTts(context: Context) : Speaker {
 }
 
 /**
- * Primary multi-lingual speaker using Sarvam Bulbul TTS via POST /v1/tts (DEC-046),
+ * Primary multi-lingual speaker using Sarvam Bulbul TTS via POST /v1/tts (DEC-008),
  * playing decoded WAV directly from RAM via [AudioTrack] (zero temp files) with automatic
  * fallback to [AndroidTts] when offline or on error/timeout.
  */

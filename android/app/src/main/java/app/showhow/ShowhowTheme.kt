@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Warm Ivory + Deep Indigo + Teal accessible palette (DEC-045).
+ * Warm Ivory + Deep Indigo + Teal accessible palette (DEC-011).
  * Designed for WCAG AAA contrast (≥ 7:1) without harsh hazard-tape styling.
  */
 object ShowhowColors {
