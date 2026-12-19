@@ -3,7 +3,7 @@
 <img src="docs/assets/showhow-banner.png" alt="Showhow" width="520" />
 
 **Read-only voice and visual guidance for Android.**  
-Helps older and first-time smartphone users navigate any app in 11 Indian languages — without ever tapping, typing, or scrolling on their behalf.
+Helps older and first-time smartphone users navigate any app on their android phone.
 
 [![CI](https://github.com/Tanav-Kolar/ShowHow/actions/workflows/ci.yml/badge.svg)](https://github.com/Tanav-Kolar/ShowHow/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
