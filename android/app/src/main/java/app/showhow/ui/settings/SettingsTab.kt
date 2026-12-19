@@ -16,11 +16,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,12 +32,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.showhow.AppLang
+import app.showhow.BuildConfig
+import app.showhow.Prefs
 import app.showhow.R
 import app.showhow.ShowhowColors
 import app.showhow.diagnostics.DebugPanel
 import app.showhow.diagnostics.DiagnosticsProvider
+import app.showhow.model.ModelRegistry
+import app.showhow.net.Egress
 import app.showhow.ui.SectionCard
 import app.showhow.ui.SettingToggleRow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun SettingsTab(
@@ -121,6 +131,70 @@ fun SettingsTab(
                     color = ShowhowColors.CoralError,
                 )
             }
+        }
+
+        SectionCard(title = "Server connection") {
+            var serverUrlInput by rememberSaveable { mutableStateOf(Egress.baseUrl) }
+            var serverStatus by remember { mutableStateOf<String?>(null) }
+            var serverStatusError by remember { mutableStateOf(false) }
+            val scope = rememberCoroutineScope()
+
+            OutlinedTextField(
+                value = serverUrlInput,
+                onValueChange = { serverUrlInput = it },
+                label = { Text("Server URL") },
+                placeholder = {
+                    Text(if (BuildConfig.DEBUG) "http://127.0.0.1:8000" else "https://your-server.example")
+                },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedButton(
+                onClick = {
+                    if (!Prefs.setServerUrl(context, serverUrlInput)) {
+                        serverStatusError = true
+                        serverStatus = if (BuildConfig.DEBUG) {
+                            "Enter a valid http:// or https:// URL"
+                        } else {
+                            "Enter a valid https:// URL"
+                        }
+                    } else {
+                        serverUrlInput = Egress.baseUrl
+                        serverStatusError = false
+                        serverStatus = "Checking server…"
+                        scope.launch {
+                            val fetched = withContext(Dispatchers.IO) { ModelRegistry.refreshProviders() }
+                            if (fetched.isNotEmpty()) {
+                                val count = ModelRegistry.availableLanguages().size
+                                val noun = if (count == 1) "language" else "languages"
+                                serverStatusError = false
+                                serverStatus = "Connected — $count $noun available"
+                            } else {
+                                serverStatusError = true
+                                serverStatus = "Saved, but could not reach server"
+                            }
+                        }
+                    }
+                },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text("Save & check", fontWeight = FontWeight.SemiBold)
+            }
+            if (serverStatus != null) {
+                Text(
+                    text = serverStatus!!,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (serverStatusError) ShowhowColors.CoralError else ShowhowColors.TealDark,
+                )
+            }
+            Text(
+                text = "API keys stay on your server (server/.env), never inside this app.",
+                style = MaterialTheme.typography.bodySmall,
+                color = ShowhowColors.MutedSlate,
+            )
         }
 
         SectionCard(title = stringResource(R.string.settings_perm_section)) {

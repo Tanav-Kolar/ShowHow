@@ -10,5 +10,6 @@ class ShowhowApplication : Application() {
         Egress.defaultBaseUrl = BuildConfig.SERVER_BASE_URL
         Egress.allowDebugUrlOverride = BuildConfig.DEBUG
         Egress.onEgress = { record -> SendLog.recordEgress(record) }
+        Prefs.init(this)
     }
 }

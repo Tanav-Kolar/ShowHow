@@ -139,21 +139,10 @@ fun DebugPanel(context: Context) {
             modifier = Modifier.fillMaxWidth(),
         )
 
-        var serverUrl by remember { mutableStateOf(Egress.baseUrl) }
         val scope = rememberCoroutineScope()
         LaunchedEffect(Unit) {
             withContext(Dispatchers.IO) { ModelRegistry.refreshProviders() }
         }
-        OutlinedTextField(
-            value = serverUrl,
-            onValueChange = {
-                serverUrl = it
-                Egress.baseUrl = it
-            },
-            label = { Text(stringResource(R.string.debug_server_url)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

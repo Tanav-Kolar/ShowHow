@@ -54,21 +54,35 @@ object Egress {
     @Volatile
     var defaultBaseUrl: String = "http://127.0.0.1:8000"
 
+    /** When true (debug builds only), allows `http://` server URLs (e.g. `127.0.0.1` via adb reverse). */
     @Volatile
     var allowDebugUrlOverride: Boolean = false
 
     @Volatile
-    private var debugOverrideBaseUrl: String? = null
+    private var overrideBaseUrl: String? = null
 
     @Volatile
     var onEgress: ((EgressRecord) -> Unit)? = null
 
-    /** Effective server base URL. Debug builds may override in memory; release always uses [defaultBaseUrl]. */
+    /** Validates a user-configured server URL. Release builds allow HTTPS only (matches network_security_config). */
+    fun isValidBaseUrl(raw: String, allowHttp: Boolean = allowDebugUrlOverride): Boolean {
+        val trimmed = raw.trim().trimEnd('/')
+        if (trimmed.isEmpty()) return true
+        val parsed = runCatching { URL(trimmed) }.getOrNull() ?: return false
+        val scheme = parsed.protocol.lowercase()
+        if (parsed.host.isNullOrBlank()) return false
+        return scheme == "https" || (allowHttp && scheme == "http")
+    }
+
+    /** Effective server base URL. Blank resets to [defaultBaseUrl]; invalid URLs are ignored. */
     var baseUrl: String
-        get() = (if (allowDebugUrlOverride) debugOverrideBaseUrl else null) ?: defaultBaseUrl
+        get() = overrideBaseUrl ?: defaultBaseUrl
         set(value) {
-            if (allowDebugUrlOverride) {
-                debugOverrideBaseUrl = value.trim().trimEnd('/').ifEmpty { null }
+            val trimmed = value.trim().trimEnd('/')
+            if (trimmed.isEmpty()) {
+                overrideBaseUrl = null
+            } else if (isValidBaseUrl(trimmed, allowDebugUrlOverride)) {
+                overrideBaseUrl = trimmed
             }
         }
 
