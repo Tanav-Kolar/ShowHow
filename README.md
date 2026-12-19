@@ -61,13 +61,19 @@ Showhow splits the Android codebase into five Gradle modules plus a FastAPI mode
 
 ### 1. Android App
 
-**Prerequisites:** JDK 17, Android SDK (`ANDROID_HOME` or `sdk.dir=...` in `android/local.properties`), and `adb`.
+**Prerequisites:** JDK 17, Android SDK (`compileSdk = 37` / AGP `9.5.3`, via `ANDROID_HOME` or `sdk.dir=...` in `android/local.properties`), and `adb`.
 
 ```bash
 cd android
 ./gradlew assembleDebug        # builds app/build/outputs/apk/debug/app-debug.apk
 ./gradlew installDebug         # installs on a USB-connected device
 ./gradlew testDebugUnitTest :core-contract:test :core-sanitizer:test :core-guidance:test
+```
+
+To bake a custom default server URL into a build (for example, your self-hosted HTTPS endpoint):
+
+```bash
+./gradlew assembleDebug -Pshowhow.serverBaseUrl=https://your-server.example
 ```
 
 **Enable on device:**
@@ -91,7 +97,7 @@ Connect a USB-attached Android phone to your local server:
 adb reverse tcp:8000 tcp:8000
 ```
 
-In debug builds, open **Settings → Debug** inside Showhow to change the **Server URL**, refresh providers, or switch between entries in [`server/providers.toml`](server/providers.toml).
+In Showhow, open **Settings → Server connection** to enter your server URL and tap **Save & check** (debug builds allow `http://127.0.0.1:8000` over `adb reverse`; release builds enforce `https://`). In debug builds, **Settings → Debug** also lets you switch between providers listed in [`server/providers.toml`](server/providers.toml), which is bind-mounted read-only so edits reload on the next request without rebuilding the container.
 
 ### 3. Evals &amp; Server Tests
 
@@ -112,6 +118,15 @@ python -m showhow_evals run --baselines --fixtures public --suite all --out-dir 
 - **Dynamic hints, STT, and TTS** are **not** bundled in the APK — they are strictly **server-driven** from the `languages` lists declared per LLM, STT, and TTS provider in [`server/providers.toml`](server/providers.toml) and advertised by `GET /v1/providers` (with on-device Android STT/TTS fallback when the server doesn't declare voice support for a language).
 
 `en` English · `hi` हिन्दी · `ta` தமிழ் · `te` తెలుగు · `kn` ಕನ್ನಡ · `ml` മലയാളം · `bn` বাংলা · `mr` मराठी · `gu` ગુજરાતી · `pa` ਪੰਜਾਬੀ · `or` ଓଡ଼ିଆ
+
+---
+
+## Known Limitations &amp; Current Status
+
+- **BYO-server &amp; BYO-key preview:** Showhow does not host a public cloud backend yet. You run `server/` locally or on your own HTTPS host and plug the URL into **Settings → Server connection** (no API keys are stored in the APK).
+- **Rule-based sanitizer boundary ([DEC-010](docs/decisions.md)):** Deterministic masking cannot reliably detect person names displayed outside `PERSONAL_CONTENT_PACKAGES`. Current synthetic sanitizer results are tracked in [`evals/reports/sanitizer-summary.md`](evals/reports/sanitizer-summary.md) (`15` screens, `0` expectation failures, `0` canary leaks, `2` documented gaps).
+- **Synthetic intent evals:** The 30 intent cases in [`evals/intent/cases.jsonl`](evals/intent/cases.jsonl) are currently synthetic; real-user testing with older adults is ongoing.
+- **Android 13+ sideloading:** Sideloaded APKs require **App info → ⋮ → Allow restricted settings** before enabling the Accessibility Service.
 
 ---
 
