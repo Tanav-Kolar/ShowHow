@@ -9,12 +9,13 @@ import android.os.LocaleList
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.showhow.net.Egress
 import java.util.Locale
 
 /**
- * Minimal local preferences (DEC-003).
- * Stores ONLY non-sensitive app settings (language, onboarding state, voice toggles).
- * Never stores screen snapshots, UI text, audio, transcripts, or PII.
+ * Minimal local preferences (DEC-003, DEC-013).
+ * Stores ONLY non-sensitive app settings (language, onboarding state, voice toggles, optional server URL).
+ * Never stores API keys, screen snapshots, UI text, audio, transcripts, or PII.
  */
 object Prefs {
     private const val FILE_NAME = "showhow_prefs"
@@ -22,6 +23,7 @@ object Prefs {
     private const val KEY_ONBOARDING_DONE = "onboarding_completed"
     private const val KEY_SPEAK_HINTS = "speak_hints"
     private const val KEY_LIVE_CALL_MODE = "live_call_mode"
+    private const val KEY_SERVER_URL = "server_url"
 
     /** Compose-observable current language. */
     var currentLang by mutableStateOf(AppLang.EN)
@@ -40,6 +42,10 @@ object Prefs {
         currentLang = saved ?: readSystemAppLocale(context) ?: AppLang.fromLocale(Locale.getDefault())
         ShowhowService.speakHints = p.getBoolean(KEY_SPEAK_HINTS, true)
         ShowhowService.liveCallMode = p.getBoolean(KEY_LIVE_CALL_MODE, true)
+        val savedServerUrl = p.getString(KEY_SERVER_URL, null).orEmpty()
+        if (savedServerUrl.isNotBlank() && Egress.isValidBaseUrl(savedServerUrl, BuildConfig.DEBUG)) {
+            Egress.baseUrl = savedServerUrl
+        }
         initialized = true
     }
 
@@ -86,6 +92,21 @@ object Prefs {
         init(context)
         ShowhowService.liveCallMode = enabled
         prefs(context).edit().putBoolean(KEY_LIVE_CALL_MODE, enabled).apply()
+    }
+
+    fun getServerUrl(context: Context): String {
+        init(context)
+        return prefs(context).getString(KEY_SERVER_URL, null).orEmpty()
+    }
+
+    /** Saves a validated server URL (blank resets to [BuildConfig.SERVER_BASE_URL]). Returns false if invalid. */
+    fun setServerUrl(context: Context, raw: String): Boolean {
+        init(context)
+        val trimmed = raw.trim().trimEnd('/')
+        if (!Egress.isValidBaseUrl(trimmed, BuildConfig.DEBUG)) return false
+        Egress.baseUrl = trimmed
+        prefs(context).edit().putString(KEY_SERVER_URL, trimmed).apply()
+        return true
     }
 
     /**
