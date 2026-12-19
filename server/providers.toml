@@ -9,6 +9,9 @@
 default = "sarvam"
 fallback = ["gemini", "openrouter", "ollama"]
 
+# Supported languages per provider are declared explicitly via `languages = [...]`
+# (BCP-47 tags) and returned by GET /v1/providers. Edit these lists to match the models you run.
+
 [providers.gemini]
 name = "gemini"
 base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
@@ -16,6 +19,7 @@ model = "gemini-3.5-flash-lite"
 api_key_env = "GEMINI_API_KEY"
 json_mode = "json_schema"
 timeout_s = 5.0
+languages = ["en-IN", "hi-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"]
 
 [providers.sarvam]
 name = "sarvam"
@@ -24,6 +28,7 @@ model = "sarvam-105b-conversations"
 api_key_env = "SARVAM_API_KEY"
 json_mode = "json_schema"
 timeout_s = 6.0
+languages = ["en-IN", "hi-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"]
 
 [providers.openrouter]
 name = "openrouter"
@@ -32,6 +37,7 @@ model = "google/gemini-3.5-flash"
 api_key_env = "OPENROUTER_API_KEY"
 json_mode = "json_schema"
 timeout_s = 6.0
+languages = ["en-IN", "hi-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"]
 
 [providers.ollama]
 name = "ollama"
@@ -39,6 +45,7 @@ base_url = "http://host.docker.internal:11434/v1"
 model = "gemma3:4b"
 json_mode = "json_schema"
 timeout_s = 8.0
+languages = ["en-IN", "hi-IN"]
 
 # Speech-to-text providers.
 # Confirmed against Sarvam STT docs: POST https://api.sarvam.ai/speech-to-text
@@ -55,6 +62,7 @@ mode = "codemix"
 language_code = "unknown"
 api_key_env = "SARVAM_API_KEY"
 timeout_s = 8.0
+languages = ["en-IN", "hi-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"]
 
 [stt.gemini]
 name = "gemini"
@@ -64,6 +72,7 @@ mode = "gemini_audio"
 language_code = "unknown"
 api_key_env = "GEMINI_API_KEY"
 timeout_s = 8.0
+languages = ["en-IN", "hi-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"]
 
 # Text-to-speech providers (Sarvam Bulbul across all 11 Indian languages).
 # Confirmed against Sarvam TTS docs: POST https://api.sarvam.ai/text-to-speech
@@ -80,3 +89,4 @@ pace = 0.9
 sample_rate = 24000
 api_key_env = "SARVAM_API_KEY"
 timeout_s = 6.0
+languages = ["en-IN", "hi-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "bn-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN"]

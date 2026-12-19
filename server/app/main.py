@@ -73,8 +73,25 @@ def create_app(
                     "name": p.name,
                     "model": p.model,
                     "timeout_s": p.timeout_s,
+                    "languages": list(p.languages),
                 }
                 for p in usable
+            ],
+            "stt": [
+                {
+                    "name": p.name,
+                    "model": p.model,
+                    "languages": list(p.languages),
+                }
+                for p in reg.usable_stt_providers()
+            ],
+            "tts": [
+                {
+                    "name": p.name,
+                    "model": p.model,
+                    "languages": list(p.languages),
+                }
+                for p in reg.usable_tts_providers()
             ],
         }
 

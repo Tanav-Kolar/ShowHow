@@ -122,6 +122,9 @@ def test_health_and_providers_without_keys(monkeypatch: pytest.MonkeyPatch) -> N
     data = resp.json()
     names = [p["name"] for p in data["providers"]]
     assert names == ["ollama"]
+    assert data["providers"][0]["languages"] == ["en-IN", "hi-IN"]
+    assert data["stt"] == []
+    assert data["tts"] == []
     assert "api_key" not in json.dumps(data)
 
 
@@ -378,7 +381,10 @@ def test_providers_toml_loads_stt_section() -> None:
     assert reg.tts.providers["sarvam"].model == "bulbul:v3"
 
 
-def _make_tts_client(fakes: dict[str, FakeSttProvider]) -> TestClient:
+def _make_tts_client(
+    fakes: dict[str, FakeSttProvider],
+    languages: tuple[str, ...] = (),
+) -> TestClient:
     tts_providers = {
         name: TtsProviderConfig(
             name=name,
@@ -389,6 +395,7 @@ def _make_tts_client(fakes: dict[str, FakeSttProvider]) -> TestClient:
             sample_rate=24000,
             api_key_env=None,
             timeout_s=2.0,
+            languages=languages,
         )
         for name in fakes
     }
@@ -435,6 +442,15 @@ def test_tts_rejects_oversized_and_empty() -> None:
     assert len(fake.calls) == 0
 
 
+def test_tts_rejects_unsupported_declared_language() -> None:
+    fake = FakeSttProvider([])
+    client = _make_tts_client({"sarvam": fake}, languages=("en-IN", "hi-IN"))
+    resp = client.post("/v1/tts", json={"text": "Bonjour", "lang": "fr-FR"})
+    assert resp.status_code == 200
+    assert resp.json()["error"] == "unsupported_language"
+    assert len(fake.calls) == 0
+
+
 def test_step_system_prompt_injects_regional_language_override() -> None:
     base = "BASE PROMPT"
     assert _step_system_prompt(base, "hi-IN") == base
@@ -442,6 +458,9 @@ def test_step_system_prompt_injects_regional_language_override() -> None:
     tamil_prompt = _step_system_prompt(base, "ta-IN")
     assert "Tamil (ta-IN)" in tamil_prompt
     assert "hint.hi" in tamil_prompt
+    custom_prompt = _step_system_prompt(base, "fr-FR")
+    assert "fr-FR" in custom_prompt
+    assert "hint.hi" in custom_prompt
 
 
 def test_stt_falls_back_to_gemini_on_sarvam_402() -> None:

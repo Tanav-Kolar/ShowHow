@@ -198,14 +198,22 @@ fun DebugPanel(context: Context) {
 
         Text(stringResource(R.string.debug_stt_picker), style = MaterialTheme.typography.titleSmall)
         val onDeviceSttOk = remember { OnDeviceStt.isAvailable(context) }
+        val serverStt = ModelRegistry.serverSttProviders
+        val serverSttOk = serverStt.isNotEmpty()
+        val serverSttLabel = when {
+            serverSttOk -> "Server (${serverStt.joinToString { it.name }})"
+            ModelRegistry.serverProviders.isNotEmpty() -> "Server (none configured)"
+            else -> stringResource(R.string.debug_stt_server)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
-                selected = VoiceRegistry.selectedSttId == VoiceRegistry.SERVER_SARVAM,
-                onClick = { VoiceRegistry.selectStt(VoiceRegistry.SERVER_SARVAM) },
-                label = { Text(stringResource(R.string.debug_stt_server)) },
+                selected = VoiceRegistry.selectedSttId == VoiceRegistry.SERVER_SARVAM && serverSttOk,
+                onClick = { if (serverSttOk) VoiceRegistry.selectStt(VoiceRegistry.SERVER_SARVAM) },
+                enabled = serverSttOk,
+                label = { Text(serverSttLabel) },
             )
             FilterChip(
-                selected = VoiceRegistry.selectedSttId == VoiceRegistry.ON_DEVICE,
+                selected = VoiceRegistry.selectedSttId == VoiceRegistry.ON_DEVICE || (!serverSttOk && onDeviceSttOk),
                 onClick = { if (onDeviceSttOk) VoiceRegistry.selectStt(VoiceRegistry.ON_DEVICE) },
                 enabled = onDeviceSttOk,
                 label = { Text(stringResource(R.string.debug_stt_ondevice)) },

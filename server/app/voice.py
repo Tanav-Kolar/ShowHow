@@ -14,20 +14,6 @@ logger = logging.getLogger("showhow.server")
 MAX_STT_BYTES = 1_048_576  # 1 MiB hard cap
 MAX_TTS_CHARS = 500  # Short spoken step hints only
 
-SUPPORTED_LANG_CODES = {
-    "en-IN",
-    "hi-IN",
-    "ta-IN",
-    "te-IN",
-    "kn-IN",
-    "ml-IN",
-    "bn-IN",
-    "mr-IN",
-    "gu-IN",
-    "pa-IN",
-    "od-IN",
-}
-
 
 def _envelope(
     result: dict[str, Any] | None,
@@ -233,8 +219,6 @@ def run_tts(
         return _envelope(None, "too_large", provider_override or "", "", latency_ms)
 
     lang_code = (target_language_code or "hi-IN").strip()
-    if lang_code not in SUPPORTED_LANG_CODES:
-        lang_code = "en-IN"
 
     tts_reg = registry.tts
     chain = tts_reg.candidate_chain(provider_override) if tts_reg else []
@@ -247,6 +231,20 @@ def run_tts(
             latency_ms,
         )
         return _envelope(None, "provider_error", provider_override or "", "", latency_ms)
+
+    # Filter to providers that declare support for lang_code (empty languages tuple = unrestricted).
+    matching = [cfg for cfg in chain if not cfg.languages or lang_code in cfg.languages]
+    if not matching:
+        latency_ms = int((time.monotonic() - t0) * 1000)
+        logger.info(
+            "endpoint=/v1/tts provider=%s chars=%d lang=%s valid=false error=unsupported_language latency_ms=%d",
+            chain[0].name,
+            len(clean),
+            lang_code,
+            latency_ms,
+        )
+        return _envelope(None, "unsupported_language", chain[0].name, chain[0].model, latency_ms)
+    chain = matching
 
     last_error = "provider_error"
     last_provider = chain[0].name

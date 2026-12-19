@@ -78,3 +78,10 @@ This document logs major product, security, privacy, accessibility, and architec
 - **Decision:** Use a warm ivory background (`#FAF9F6`), deep slate ink (`#0F172A`), deep indigo primary (`#3730A3`), and teal accent (`#0D9488`) designed for WCAG AAA contrast (≥ 7:1) instead of harsh warning-style palettes.
 - **Why:** Older and first-time users benefit from calm, high-legibility surfaces and unambiguous focus states across bright and dim screens without visual fatigue.
 - **Implementation Anchor:** `android/app/src/main/java/app/showhow/ShowhowTheme.kt`
+
+## DEC-012 — Strictly Server-Driven Provider Language Support
+- **Date:** 2026-12-19
+- **Category:** User Flow
+- **Decision:** Declare supported BCP-47 `languages` per LLM, STT, and TTS provider in `server/providers.toml`, serve them via `GET /v1/providers`, and drive the Android onboarding language picker (`SetupActivity`) from `ModelRegistry.availableLanguages()` (falling back to the 11 bundled UI presets only when the server has not yet responded or declares none). Remove hardcoded 11-language clamps in `server/app/planner.py` and `server/app/voice.py`; `run_tts` returns `unsupported_language` when no configured TTS provider declares the requested language so Android falls back to on-device TTS.
+- **Why:** Showhow does not bundle dynamic translation or neural STT/TTS models inside the APK—real language support depends on whichever LLM, STT, and TTS providers the server operator attaches. Keeping the list strictly server-driven avoids asking older users to type BCP-47 tags while keeping UI promises honest across cloud and local (`ollama`) setups. (Accepted limitation: `AppLang` currently maps the 11 bundled `strings.xml` UI presets; adding non-preset UI locales later will generalize `AppLang` beyond an enum.)
+- **Implementation Anchor:** `server/providers.toml`, `server/app/config.py`, `server/app/main.py`, `server/app/planner.py`, `server/app/voice.py`, `android/core-contract/src/main/java/app/showhow/net/NetContracts.kt`, `android/app/src/main/java/app/showhow/model/ModelRegistry.kt`, `android/app/src/main/java/app/showhow/SetupActivity.kt`
