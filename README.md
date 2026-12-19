@@ -1,6 +1,6 @@
 <div align="center">
 
-# Showhow
+<img src="docs/assets/showhow-banner.png" alt="Showhow" width="520" />
 
 **Read-only voice and visual guidance for Android.**  
 Helps older and first-time smartphone users navigate any app in 11 Indian languages — without ever tapping, typing, or scrolling on their behalf.
