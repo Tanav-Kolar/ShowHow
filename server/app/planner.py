@@ -348,12 +348,11 @@ def _step_system_prompt(base_prompt: str, lang: str | None) -> str:
     if not code or code in ("hi", "hi-IN", "en", "en-IN"):
         return base_prompt
     name = _LANG_DISPLAY_NAMES.get(code)
-    if not name:
-        return base_prompt
+    label = f"{name} ({code})" if name else code
     return (
         f"{base_prompt}\n\n"
-        f"IMPORTANT LANGUAGE OVERRIDE: The user's chosen language is {name} ({code}). "
-        f"Write `hint.hi` in natural, simple, everyday {name} (using native {name} script, max 80 chars) "
+        f"IMPORTANT LANGUAGE OVERRIDE: The user's chosen language is {label}. "
+        f"Write `hint.hi` in natural, simple, everyday {name or code} (using its native script, max 80 chars) "
         f"and keep `hint.en` in simple English."
     )
 
@@ -368,13 +367,12 @@ def _intent_system_prompt(base_prompt: str, lang: str | None) -> str:
         name = "Hindi"
     else:
         name = _LANG_DISPLAY_NAMES.get(code)
-    if not name:
-        return base_prompt
+    label = f"{name} ({code})" if name else code
     return (
         f"{base_prompt}\n\n"
-        f"IMPORTANT LANGUAGE OVERRIDE: The user's chosen language is {name} ({code}). "
-        f"Whenever `kind` is \"suggest\", write `reply` in natural, simple, warm everyday {name} "
-        f"(using native {name} script, max 220 chars), and keep `goal` as a short English imperative."
+        f"IMPORTANT LANGUAGE OVERRIDE: The user's chosen language is {label}. "
+        f"Whenever `kind` is \"suggest\", write `reply` in natural, simple, warm everyday {name or code} "
+        f"(using its native script, max 220 chars), and keep `goal` as a short English imperative."
     )
 
 

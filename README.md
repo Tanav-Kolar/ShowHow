@@ -108,7 +108,8 @@ python -m showhow_evals run --baselines --fixtures public --suite all --out-dir 
 
 ## Supported Languages
 
-Hints and voice guidance support **11 languages** via Sarvam (`saaras:v4` / `bulbul:v3`) with offline Android STT/TTS fallback:
+- **Android app UI** (`android/app/src/main/res/values*/strings.xml`) ships translated across **11 Indian languages** below.
+- **Dynamic hints, STT, and TTS** are **not** bundled in the APK — they are strictly **server-driven** from the `languages` lists declared per LLM, STT, and TTS provider in [`server/providers.toml`](server/providers.toml) and advertised by `GET /v1/providers` (with on-device Android STT/TTS fallback when the server doesn't declare voice support for a language).
 
 `en` English · `hi` हिन्दी · `ta` தமிழ் · `te` తెలుగు · `kn` ಕನ್ನಡ · `ml` മലയാളം · `bn` বাংলা · `mr` मराठी · `gu` ગુજરાતી · `pa` ਪੰਜਾਬੀ · `or` ଓଡ଼ିଆ
 

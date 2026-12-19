@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -14,6 +14,7 @@ class ProviderConfig:
     api_key_env: str | None
     json_mode: str  # "json_schema" | "json_object" | "none"
     timeout_s: float
+    languages: tuple[str, ...] = field(default_factory=tuple)
 
     def api_key(self) -> str | None:
         if not self.api_key_env:
@@ -34,6 +35,7 @@ class SttProviderConfig:
     language_code: str
     api_key_env: str | None
     timeout_s: float
+    languages: tuple[str, ...] = field(default_factory=tuple)
 
     def api_key(self) -> str | None:
         if not self.api_key_env:
@@ -76,6 +78,7 @@ class TtsProviderConfig:
     sample_rate: int
     api_key_env: str | None
     timeout_s: float
+    languages: tuple[str, ...] = field(default_factory=tuple)
 
     def api_key(self) -> str | None:
         if not self.api_key_env:
@@ -119,6 +122,12 @@ class RegistryConfig:
     def usable_providers(self) -> list[ProviderConfig]:
         return [p for p in self.providers.values() if p.is_usable()]
 
+    def usable_stt_providers(self) -> list[SttProviderConfig]:
+        return [p for p in self.stt.providers.values() if p.is_usable()] if self.stt else []
+
+    def usable_tts_providers(self) -> list[TtsProviderConfig]:
+        return [p for p in self.tts.providers.values() if p.is_usable()] if self.tts else []
+
     def candidate_chain(self, requested: str | None) -> list[ProviderConfig]:
         if requested:
             cfg = self.providers.get(requested)
@@ -151,6 +160,12 @@ def resolve_providers_path() -> Path:
     return Path(__file__).resolve().parents[1] / "providers.toml"
 
 
+def _parse_languages(raw_value: object) -> tuple[str, ...]:
+    if not isinstance(raw_value, list):
+        return ()
+    return tuple(str(x).strip() for x in raw_value if str(x).strip())
+
+
 def load_registry(path: Path | None = None) -> RegistryConfig:
     toml_path = path or resolve_providers_path()
     with toml_path.open("rb") as f:
@@ -166,6 +181,7 @@ def load_registry(path: Path | None = None) -> RegistryConfig:
             api_key_env=str(tbl["api_key_env"]) if tbl.get("api_key_env") else None,
             json_mode=str(tbl.get("json_mode", "json_object")),
             timeout_s=float(tbl.get("timeout_s", 6.0)),
+            languages=_parse_languages(tbl.get("languages")),
         )
 
     stt_raw = raw.get("stt")
@@ -184,6 +200,7 @@ def load_registry(path: Path | None = None) -> RegistryConfig:
                 language_code=str(tbl.get("language_code", "unknown")),
                 api_key_env=str(tbl["api_key_env"]) if tbl.get("api_key_env") else None,
                 timeout_s=float(tbl.get("timeout_s", 8.0)),
+                languages=_parse_languages(tbl.get("languages")),
             )
         stt_reg = SttRegistryConfig(
             default=str(stt_raw.get("default", "")),
@@ -208,6 +225,7 @@ def load_registry(path: Path | None = None) -> RegistryConfig:
                 sample_rate=int(tbl.get("sample_rate", 24000)),
                 api_key_env=str(tbl["api_key_env"]) if tbl.get("api_key_env") else None,
                 timeout_s=float(tbl.get("timeout_s", 6.0)),
+                languages=_parse_languages(tbl.get("languages")),
             )
         tts_reg = TtsRegistryConfig(
             default=str(tts_raw.get("default", "")),

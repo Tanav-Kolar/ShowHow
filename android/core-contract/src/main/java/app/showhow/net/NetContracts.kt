@@ -44,6 +44,14 @@ data class ProviderInfo(
     val name: String,
     val model: String,
     @SerialName("timeout_s") val timeoutS: Double = 6.0,
+    val languages: List<String> = emptyList(),
+)
+
+@Serializable
+data class VoiceProviderInfo(
+    val name: String,
+    val model: String,
+    val languages: List<String> = emptyList(),
 )
 
 @Serializable
@@ -51,6 +59,8 @@ data class ProvidersResponse(
     val default: String? = null,
     val fallback: List<String> = emptyList(),
     val providers: List<ProviderInfo> = emptyList(),
+    val stt: List<VoiceProviderInfo> = emptyList(),
+    val tts: List<VoiceProviderInfo> = emptyList(),
 )
 
 data class ServerEnvelope(

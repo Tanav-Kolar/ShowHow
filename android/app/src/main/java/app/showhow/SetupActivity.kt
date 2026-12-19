@@ -61,11 +61,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.showhow.model.ModelRegistry
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * Minimal 3-screen onboarding:
- * 1. Language (11 Sarvam languages)
+ * 1. Language (server-driven from connected providers, falling back to bundled presets offline)
  * 2. Permissions (Accessibility + Microphone, live status, conditional restricted-settings help)
  * 3. Ready (two ways to summon Showhow + live "try it" toast)
  */
@@ -245,7 +248,17 @@ class SetupActivity : ComponentActivity() {
         selected: AppLang,
         onSelect: (AppLang) -> Unit,
     ) {
-        val languages = AppLang.entries
+        LaunchedEffect(Unit) {
+            withContext(Dispatchers.IO) { ModelRegistry.refreshProviders() }
+        }
+        val hasServer = ModelRegistry.serverProviders.isNotEmpty()
+        val languages = ModelRegistry.availableLanguages()
+        val subtitle = if (hasServer) {
+            val noun = if (languages.size == 1) "language" else "languages"
+            "${languages.size} $noun from connected server"
+        } else {
+            "App UI presets · connects to server for provider support"
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -277,7 +290,7 @@ class SetupActivity : ComponentActivity() {
                         color = ShowhowColors.DeepSlate,
                     )
                     Text(
-                        text = "11 Indian languages",
+                        text = subtitle,
                         fontSize = 14.sp,
                         color = ShowhowColors.MutedSlate,
                     )
@@ -340,7 +353,11 @@ class SetupActivity : ComponentActivity() {
                                         maxLines = 1,
                                     )
                                     Text(
-                                        text = lang.englishName,
+                                        text = if (hasServer && !ModelRegistry.serverSupportsTts(lang)) {
+                                            "${lang.englishName} · on-device voice"
+                                        } else {
+                                            lang.englishName
+                                        },
                                         fontSize = 13.sp,
                                         color = ShowhowColors.MutedSlate,
                                         maxLines = 1,
